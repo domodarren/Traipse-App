@@ -1,0 +1,48 @@
+<ion-modal-view id="browse-location">
+  <ion-header-bar align-title="center">
+    <h1 class="title">{{modalLocation.name}}</h1>
+    <div class="buttons">
+      <button class="button button-icon icon ion-ios-close-empty" on-touch="closeLocationModal()"></button>
+    </div>
+  </ion-header-bar>
+
+  <ion-content>
+    <img id="{{ 'image-location-' + modalLocation.id }}" ng-src="{{modalLocation.image}}" style="width: 100%;">
+
+    <div class="row content-body">
+      <div class="col col-10">
+        <img src="img/location-incomplete.png" style="max-width:30px" />
+      </div>
+      <div class="col col-90">
+        <p ng-bind-html="modalLocation.description | linky | externalLinks"></p>
+      </div>
+      </div>
+    </div>
+
+    <div style="padding:12px">
+      <ion-list ng-if="modalLocation.tours.length > 0">
+        <ion-item class="item-divider">
+          This location is a part of these tours:
+        </ion-item>
+        <ion-item ng-repeat="tour in modalTours" on-tap="openTourModal(tour)">
+          <i class="ion-map"></i>
+          <span>{{tour.name}}</span>
+        </ion-item>
+      </ion-list>
+    </div>
+  </ion-content>
+
+  <ion-footer-bar>
+    <div class="button-bar" ng-if="!$storage.accountData.email || ($storage.accountData.email == '')">
+      <button class="button" on-tap="closeLocationModal()">Back</button>
+      <button class="button button-positive" on-tap="goToAccountWithLocation(modalLocation)">Login or Signup</button>
+    </div>
+
+    <div class="button-bar" ng-if="$storage.accountData.email && ($storage.accountData.email != '')">
+      <button class="button" on-tap="closeLocationModal()">Back</button>
+      <button class="button button-positive" on-tap="goToLocation(modalLocation)" ng-if="_.intersection($storage.myData.challenges, modalLocation.challenges).length == 0">Start Traipse</button>
+      <button class="button button-positive" on-tap="goToLocation(modalLocation)" ng-if="(_.intersection($storage.myData.challenges, modalLocation.challenges).length != 0) && (_.intersection($storage.myData.challenges, modalLocation.challenges).length < modalLocation.challenges.length)">Continue Traipse</button>
+      <button class="button button-positive" on-tap="goToLocation(modalLocation)" ng-if="_.intersection($storage.myData.challenges, modalLocation.challenges).length == modalLocation.challenges.length">View Location</button>
+    </div>
+  </ion-footer-bar>
+</ion-modal-view>

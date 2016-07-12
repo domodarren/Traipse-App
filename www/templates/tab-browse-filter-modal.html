@@ -1,0 +1,33 @@
+<ion-modal-view>
+  <ion-header-bar align-title="center">
+    <h1 class="title">Filters</h1>
+    <div class="buttons">
+      <button class="button button-icon icon ion-ios-close-empty" on-touch="closeFilterModal()"></button>
+    </div>
+  </ion-header-bar>
+
+  <ion-content>
+    <ion-list>
+      <div class="item item-divider">
+        Locations
+      </div>
+
+      <ion-checkbox class="item-checkbox-right item-icon-left" ng-model="$storage.displayFilters.toursOnly" ng-change="toggleToursOnly()">
+        <i class="icon"><img src="img/tour-incomplete.png"></img></i>
+        <div class="filter-label">Tour Starts</div>
+      </ion-checkbox>
+
+      <ion-checkbox class="item-checkbox-right item-icon-left" ng-model="$storage.displayFilters.allLocations" ng-change="toggleAllLocations()">
+        <i class="icon"><img src="img/location-incomplete.png"></img></i>
+        <div class="filter-label">All Locations</div>
+      </ion-checkbox>
+
+      <div class="item item-divider">
+        Areas
+      </div>
+
+      <ion-checkbox class="item-checkbox-right" ng-repeat="area in areas" ng-model="$storage.displayFilters[area.id]" on-tap="redrawMap()">{{area.name}}</ion-checkbox>
+
+    </ion-list>
+  </ion-content>
+</ion-modal-view>

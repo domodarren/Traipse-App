@@ -1,0 +1,52 @@
+<ion-modal-view>
+  <ion-content>
+    <div class="row">
+      <div class="col">
+        {{tour.name}} Bonus
+      </div>
+    </div>
+
+    <h5 class="question padding" ng-if="tourBonus.question">
+      {{tourBonus.question}}
+    </h5>
+
+    <ion-list>
+
+      <ion-item class="item item-text-wrap" ng-repeat="hint in bonusHints | orderBy:['updated_at','id']">
+        <span ng-if="($index < completedCount) && ($storage.myData.bonusHints.indexOf(hint.id) == -1)" on-tap="showBonusHint(hint.id)" class="bonus-clue-reveal">Reveal Clue</span>
+
+        <span ng-if="($index < completedCount) && ($storage.myData.bonusHints.indexOf(hint.id) > -1)" class="bonus-clue-revealed">{{hint.body}}</span>
+
+        <span ng-if="($index >= completedCount)" class="bonus-clue-locked">Clue Locked</span>
+      </ion-item>
+
+      <!-- <ion-item class="item item-text-wrap" ng-repeat="hint in $storage.traipseData.hints|ids:bonusHints">
+
+        <span ng-if="($storage.myData.hints.indexOf(hint.id) > -1) && ($storage.myData.bonusHints.indexOf(hint.id) === -1)" on-tap="showBonusHint(hint.id)" class="bonus-clue-reveal">Reveal Clue</span>
+
+        <span ng-if="($storage.myData.hints.indexOf(hint.id) > -1) && ($storage.myData.bonusHints.indexOf(hint.id) > -1)" class="bonus-clue-revealed">{{hint.body}}</span>
+
+        <span ng-if="$storage.myData.hints.indexOf(hint.id) == -1" class="bonus-clue-locked">Clue Locked</span>
+      </ion-item> -->
+    </ion-list>
+
+    <form ng-submit="submitBonus()">
+      <div class="row">
+        <div class="col">
+          <ion-input class="item item-input">
+            <input type="text" placeholder="enter answer" ng-model="bonusData.submission">
+          </ion-input>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col">
+          <div class="button button-block button-light" on-tap="closeModal()">Close</div>
+        </div>
+        <div class="col">
+          <button class="button button-block button-positive" type="submit">Submit</button>
+        </div>
+      </div>
+    </form>
+  </ion-content>
+</ion-modal-view>

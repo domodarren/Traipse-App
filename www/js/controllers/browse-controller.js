@@ -1,0 +1,439 @@
+(function () {
+  'use strict';
+  var app= angular.module('traipse');
+
+app.controller('BrowseCtrl', function(
+  $scope, $rootScope, $state, $timeout, $localStorage,
+  $ionicModal, $ionicLoading, $ionicPlatform,
+  TraipseData, MyData, idFilter, idsFilter, uiGmapGoogleMapApi) {
+
+  // map defaults
+  $scope.map = { 
+    center: { latitude: 38.156981, longitude: -79.056817 }, 
+    zoom: 10,
+    control: {}
+  };
+
+  $scope.mapOptions = { disableDefaultUI: true };
+  $scope.typeOptions = {
+    ignoreHidden: true,
+    maxZoom: 20,
+    imagePath: 'https://cdn.rawgit.com/mahnunchik/markerclustererplus/master/images/m'
+  };
+  $scope.markerControlsTours = {};
+  $scope.markerControlsLocations = {};
+
+  $scope.startLocations = [];
+  $scope.locations = [];
+  $scope.tourStarts = [];
+
+  mixpanel.track("browse view opened");
+
+  //needed for using underscore.js in the view logic
+  $scope._ = _;
+
+  $scope.tourDataReady = false;
+
+  // --------------------------------------------------------------------------
+  // var filterStartLocations = function(){
+  //   angular.forEach($scope.tours, function(value, key) {
+  //     if (value.start){
+  //       if ($scope.tourStarts.indexOf(value.start) == -1){
+  //         $scope.tourStarts.push(value.start);
+  //       }
+  //     }
+  //   });
+  //   $scope.startLocations = idsFilter($scope.locations, $scope.tourStarts);
+  // };
+
+  var getTourStartCoordinates = function(){
+    angular.forEach($scope.tours, function(value, key) {
+      if (value.start){
+        var startLocation = idFilter($scope.locations, value.start);
+        value.coords = startLocation.coords;
+      }
+    });
+    $scope.tourDataReady = true;
+  }
+
+  var setAreasToDefaultTrue = function(){
+    angular.forEach($scope.areas, function(value, key) {
+      if($scope.$storage.displayFilters[value.id] === true || $scope.$storage.displayFilters[value.id] === false){
+        // leave it alone, user set
+      }
+      else {
+        $scope.$storage.displayFilters[value.id] = true;
+      }
+    });
+  };
+
+  var updateBrowseData = function(){
+    $scope.tourDataReady = false;
+    $scope.tours = TraipseData.all().tours;
+    $scope.locations = TraipseData.all().locations;
+    $scope.areas = TraipseData.all().areas;
+
+    if ($scope.locations.length == 0) {
+      $scope.showAlert('No Locations Nearby', 'Traipse is currently available only in Staunton, Virginia, but will soon be expanding to other locations. Contact us to see about bringing Traipse to your city!');
+    }
+    else {
+      // filterStartLocations();
+      getTourStartCoordinates();
+      setAreasToDefaultTrue();
+    }
+    $ionicLoading.hide();
+    $rootScope.mapLoaded = true;
+  };
+
+  $scope.toggleToursOnly = function(){
+    if ($scope.$storage.displayFilters.toursOnly){
+      $scope.$storage.displayFilters.allLocations = false;
+    }
+    else {
+      $scope.$storage.displayFilters.allLocations = true;
+    }
+  };
+
+  $scope.toggleAllLocations = function(){
+    if ($scope.$storage.displayFilters.allLocations){
+      $scope.$storage.displayFilters.toursOnly = false;
+    }
+    else {
+      $scope.$storage.displayFilters.toursOnly = true;
+    }
+  };
+  // --------------------------------------------------------------------------
+  $scope.markerOptions = function(marker){
+    var options = {};
+
+    // only display if its area is selected (or if it has no area)
+    if (marker.area){
+      if (!$scope.$storage.displayFilters[marker.area]){
+        options.visible = false;
+      }
+    }
+
+    // check if has tours
+    if (_.indexOf($scope.tourStarts, marker.id) > -1){
+
+      options.icon = { url: 'img/tour-incomplete.png', scaledSize: new google.maps.Size(35, 54) };
+
+      // check if tour has been completed
+      angular.forEach(marker.tours, function(value, key) {
+        var tour = idFilter($scope.tours, value);
+
+        if ($scope.$storage.myData.challenges && tour.challenge && ($scope.$storage.myData.challenges.indexOf(tour.challenge) > -1)){
+          options.icon = { url: 'img/tour-complete.png', scaledSize: new google.maps.Size(35, 54) };
+        }
+      });
+    }
+
+    // check locations
+    else {
+      // check if completed or not
+      if ($scope.$storage.myData.challenges && marker.challenges && _.intersection($scope.$storage.myData.challenges, marker.challenges).length == marker.challenges.length){
+        options.icon = { url: 'img/location-complete.png', scaledSize: new google.maps.Size(35, 54) };
+      }
+      else {
+        options.icon = { url: 'img/location-incomplete.png', scaledSize: new google.maps.Size(35, 54) };
+      }
+    }
+
+    return options;
+  };
+  // --------------------------------------------------------------------------
+  $scope.tourMarkerOptions = function(marker){
+    var options = {};
+
+    // only display if its area is selected (or if it has no area)
+    if (marker.area){
+      if (!$scope.$storage.displayFilters[marker.area]){
+        options.visible = false;
+      }
+    }
+
+    options.icon = { url: 'img/tour-incomplete.png', scaledSize: new google.maps.Size(35, 54) };
+
+    if ($scope.$storage.myData.challenges && marker.challenge && ($scope.$storage.myData.challenges.indexOf(marker.challenge) > -1)){
+      options.icon = { url: 'img/tour-complete.png', scaledSize: new google.maps.Size(35, 54) };
+    }
+
+    return options;
+  };
+  // --------------------------------------------------------------------------
+
+  $scope.filterChanged = function(){
+    $scope.filterAreaChanged = true;
+  }
+
+  $scope.redrawMap = function(){
+    if($scope.$storage.displayFilters.allLocations){
+      $scope.markerControlsLocations.clean();
+
+    }
+    else if ($scope.$storage.displayFilters.toursOnly) {
+      $scope.markerControlsTours.clean();
+
+    }
+  };
+
+  // --------------------------------------------------------------------------
+
+  $scope.refreshMap = function() {
+    $ionicLoading.show({
+      template: 'Loading location data...',
+      duration: 5000
+    });
+
+    $ionicPlatform.ready(function(){
+      // get the user's current location and set it as the center
+      navigator.geolocation.getCurrentPosition(
+        function(position) {
+          $scope.$storage.currentLat = position.coords.latitude;
+          $scope.$storage.currentLng = position.coords.longitude;
+
+          $scope.map.center.latitude = position.coords.latitude;
+          $scope.map.center.longitude = position.coords.longitude;
+
+          mixpanel.track("map / coords refreshed", {lat: position.coords.latitude, long: position.coords.longitude});
+
+          // hit server
+          TraipseData.refresh(position.coords.latitude, position.coords.longitude).then(
+            function(result) {
+              // console.log('res', result);
+              updateBrowseData();
+
+            }, function(err) {
+              console.log('err', err);
+              $scope.showAlert('No new tours', 'Unable to load new tours, please try again later and check your connection :(');
+              updateBrowseData();
+
+            });
+        },
+        function(e) {
+          $scope.showAlert('GPS Error', 'We cannot show you nearby Traipses because your location feature is not turned on. ' + "Error: " + e.code + " " + e.message);
+          updateBrowseData();
+
+          $ionicLoading.hide();
+          $rootScope.mapLoaded = true;
+        }
+      );
+    }); // end of ionic platform ready
+  };
+
+  // --------------------------------------------------------------------------
+
+  $timeout(function(){
+    if (!$rootScope.mapLoaded) {
+      $scope.refreshMap();
+    }
+    else {
+      updateBrowseData();
+
+      if ($scope.$storage.currentLat){
+        $scope.map.center.latitude = $scope.$storage.currentLat;
+        $scope.map.center.longitude = $scope.$storage.currentLng;
+      }
+    }
+  }, 500);
+
+  // --------------------------------------------------------------------------
+
+  $scope.swapView = function(){
+    if ($scope.$storage.showMap) {
+      $scope.$storage.showMap = false;
+      mixpanel.track("browse switched to list view");
+    }
+    else {
+      $scope.$storage.showMap = true;
+      mixpanel.track("browse switched to map view");
+    }
+  };
+
+  // --------------------------------------------------------------------------
+  // tour information modal
+
+  $ionicModal.fromTemplateUrl('templates/tab-browse-tour-modal.html', {
+    scope: $scope,
+    animation: 'slide-in-up'
+  }).then(function(modal) {
+    $scope.tourModal = modal;
+  });
+
+  $scope.openTourModal = function(tour) {
+    $scope.closeLocationModal();
+    $scope.modalTour = tour;
+
+    mixpanel.track("browse tour modal opened", {tour: tour});
+
+    if (tour.locations) {
+      $scope.modalLocations = idsFilter($scope.locations, tour.locations);
+    }
+
+    $scope.tourModal.show();
+
+    if ($scope.modalTour.imageCached){
+      $timeout(function(){ // timeout to give modal time to render dom
+        var targetId = '#image-tour-' + $scope.modalTour.id;
+        var target = angular.element(document.querySelector(targetId));
+
+        ImgCache.cacheFile(target.attr('src'), function () {
+          ImgCache.useCachedFile(target, function () {
+            console.log('now using local copy');
+          }, function(){
+            console.log('could not load from cache');
+          })
+        });
+      },300);
+    }
+  };
+  
+  $scope.closeTourModal = function() {
+    $scope.tourModal.hide();
+  };
+
+  $scope.goToTour = function(modalTour) {
+    $scope.locationModal.hide();
+    $scope.tourModal.hide();
+    mixpanel.track("browse view -> tour", {tour: modalTour});
+    MyData.addTour(modalTour.id);
+    $state.go('tour-detail', {tourId: modalTour.id});
+  };
+
+  $scope.goToAccountWithTour = function(modalTour) {
+    $scope.locationModal.hide();
+    $scope.tourModal.hide();
+    $scope.$storage.redirectTour = modalTour.id;
+    $state.go('tab.account');
+  };
+
+  $scope.onTourMarkerClick = function(tourIds) {
+    console.log(tourIds);
+
+    if(tourIds.length > 1){
+      // show tour select option
+    }
+    else {
+      var markerTour = idFilter($scope.tours, tourIds[0]);
+      mixpanel.track("tour marker selected", {tour: tourIds[0]});
+      $scope.openTourModal(markerTour);
+    }
+  };
+
+  // --------------------------------------------------------------------------
+  // location info modal
+
+  $ionicModal.fromTemplateUrl('templates/tab-browse-location-modal.html', {
+    scope: $scope,
+    animation: 'slide-in-up'
+  }).then(function(modal) {
+    $scope.locationModal = modal;
+  });
+
+  $scope.openLocationModal = function(location) {
+    $scope.closeTourModal();
+    $scope.modalLocation = location;
+
+    $scope.locationModal.show();
+
+    mixpanel.track("browse location modal opened", {location: location});
+
+    if (location.tours.length > 0) {
+      $scope.modalTours = idsFilter($scope.tours, location.tours);
+    }
+
+    if ($scope.modalLocation.imageCached){
+      $timeout(function(){ // timeout to give modal time to render dom
+        var targetId = '#image-location-' + $scope.modalLocation.id;
+        var target = angular.element(document.querySelector(targetId));
+
+        ImgCache.cacheFile(target.attr('src'), function () {
+          ImgCache.useCachedFile(target, function () {
+            console.log('now using local copy');
+          }, function(){
+            console.log('could not load from cache');
+          })
+        });
+      },300);
+    }
+  };
+
+  $scope.openMarker = function(instance, event, data){
+    $scope.openLocationModal(data);
+  };
+
+  $scope.openTourMarker = function(instance, event, data){
+    $scope.openTourModal(data);
+  };
+
+  $scope.closeLocationModal = function() {
+    $scope.locationModal.hide();
+  };
+
+  $scope.goToLocation = function(modalLocation){
+    $scope.locationModal.hide();
+    $scope.tourModal.hide();
+    mixpanel.track("browse view -> location", {location: modalLocation});
+    $state.go('location', {locationId: modalLocation.id});
+  };
+
+  $scope.goToAccountWithLocation = function(modalLocation) {
+    $scope.locationModal.hide();
+    $scope.tourModal.hide();
+    $scope.$storage.redirectLocation = modalLocation.id;
+    $state.go('tab.account');
+  };
+
+
+  // --------------------------------------------------------------------------
+  // check if first time on this view and show welcome
+
+  $ionicModal.fromTemplateUrl('templates/tab-browse-intro-modal.html', {
+    scope: $scope,
+    animation: 'slide-in-up'
+  }).then(function(modal) {
+    $scope.introModal = modal;
+
+    if($scope.$storage.firstTimeBrowse){
+      $scope.$storage.firstTimeBrowse = false;
+      mixpanel.track("browse intro shown");
+      $scope.introModal.show();
+    }
+  });
+
+  $scope.closeIntro = function() {
+    $scope.introModal.hide();
+  };
+
+  // --------------------------------------------------------------------------
+  // map / list filter options modal
+
+  $ionicModal.fromTemplateUrl('templates/tab-browse-filter-modal.html', {
+    scope: $scope,
+    animation: 'slide-in-up'
+  }).then(function(modal) {
+    $scope.filterModal = modal;
+  });
+
+  $scope.openFilterModal = function() {
+    $scope.filterModal.show();
+  };
+
+  $scope.closeFilterModal = function() {
+    $scope.filterModal.hide();
+  };
+
+  // --------------------------------------------------------------------------
+
+  //Cleanup the modals when we're done with them
+  $scope.$on('$destroy', function() {
+    $scope.tourModal.remove();
+    $scope.introModal.remove();
+    $scope.filterModal.remove();
+    $scope.locationModal.remove();
+  });
+
+
+});
+
+}());

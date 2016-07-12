@@ -1,0 +1,46 @@
+<ion-view view-title="{{location.name}}" id="location-view">
+  <ion-nav-buttons side="left">
+    <button class="button button-icon ion-ios-arrow-back" ng-click="goBack()">
+    Back
+    </button>
+  </ion-nav-buttons>
+
+  <ion-content>
+    <img id="image-location" ng-src="{{location.image}}" style="width: 100%">
+
+    <div class="row location-directions">
+      <div class="col">
+        <span>DIRECTIONS</span>
+        <p on-tap="openMapApp()">
+          {{location.address}}
+        </p>
+      </div>
+    </div>
+
+    <div class="row content-body">
+      <div class="col col-10">
+        <img src="img/location-incomplete.png" style="max-width:30px" />
+      </div>
+      <div class="col col-90">
+        <p ng-bind-html="location.description | linky | externalLinks"></p>
+      </div>
+      </div>
+    </div>
+    <div class="padding">
+      <div ng-repeat="challenge in challenges">
+        <button class="button button-block button-positive" on-tap="openChallengeModal(challenge)" ng-show="$storage.myData.challenges.indexOf(challenge.id) == -1">
+          <i class="icon ion-locked"></i>&nbsp;&nbsp;Challenge
+        </button>
+
+        <button class="button button-block button-stable" ng-show="$storage.myData.challenges.indexOf(challenge.id) > -1">
+          <i class="icon ion-unlocked"></i>&nbsp;&nbsp;Unlocked!
+        </button>
+      </div>
+
+      <!-- <button ng-click="reportEmail()" class="button button-block button-outline">Report a Problem</button> -->
+      <a href="mailto:darren@traipse.co?subject=Problem with {{location.name}}" class="button button-block button-outline button-positive">Report a Problem</a>
+    </div>
+
+
+  </ion-content>
+</ion-view>

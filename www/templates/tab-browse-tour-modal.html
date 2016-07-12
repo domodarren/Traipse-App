@@ -1,0 +1,55 @@
+<ion-modal-view id="browse-tour">
+  <ion-header-bar align-title="center">
+    <h1 class="title">{{modalTour.name}}</h1>
+    <div class="buttons">
+      <button class="button button-icon icon ion-ios-close-empty" on-touch="closeTourModal()"></button>
+    </div>
+  </ion-header-bar>
+
+  <ion-content>
+
+    <div class="tour-header">
+      <img id="{{ 'image-tour-' + modalTour.id }}" ng-src="{{modalTour.image}}" style="width: 100%;">
+      <p>Estimated Tour Length: {{modalTour.duration}} hours</p>
+    </div>
+
+    <div class="row content-body">
+      <div class="col col-10">
+        <img src="img/tour-incomplete.png" style="max-width:30px" />
+      </div>
+      <div class="col col-90">
+        <p ng-bind-html="modalTour.description | linky | externalLinks"></p>
+      </div>
+      </div>
+    </div>
+
+    <div style="padding:12px" ng-if="modalLocations">
+      <ion-list>
+        <ion-item class="item-divider">
+          This tour has the following locations:
+        </ion-item>
+        <ion-item ng-repeat="location in modalLocations" on-tap="openLocationModal(location)">
+          <i class="ion-navigate"></i>
+          <span>{{location.name}}</span>
+        </ion-item>
+      </ion-list>
+    </div>
+
+  </ion-content>
+
+  <ion-footer-bar>
+    <div class="button-bar" ng-if="!$storage.accountData.email || ($storage.accountData.email == '')">
+      <button class="button" on-tap="closeTourModal()">Back</button>
+      <button class="button button-positive" on-tap="goToAccountWithTour(modalTour)">Login or Signup</button>
+    </div>
+
+    <div class="button-bar" ng-if="$storage.accountData.email && ($storage.accountData.email != '')">
+      <button class="button" on-tap="closeTourModal()">Back</button>
+      <button class="button button-positive" on-tap="goToTour(modalTour)" ng-if="$storage.myData.tours.indexOf(modalTour.id) == -1">Start Traipse</button>
+      <button class="button button-positive" on-tap="goToTour(modalTour)" ng-if="$storage.myData.tours.indexOf(modalTour.id) > -1">Continue Traipse</button>
+    </div>
+
+  </ion-footer-bar>
+
+
+</ion-modal-view>

@@ -1,0 +1,25 @@
+<ion-modal-view>
+  <ion-header-bar align-title="center">
+    <h1 class="title">Finished!</h1>
+    <div class="buttons">
+      <button class="button button-icon icon ion-ios-close-empty" on-touch="closeFinishModal()"></button>
+    </div>
+  </ion-header-bar>
+
+  <ion-content>
+    <img id="image-completed" ng-src="{{location.completed_image}}" style="width: 100%">
+
+    <div style="padding:30px;text-align:center" class="padding">
+      <h4 style="font-weight:300;margin-bottom:30px">Well done! You solved this location and unlocked a clue for the bonus puzzle. What did you think of this stop?</h4>
+      <p class="rating">
+        <rating ng-model="tempData.rate" max="max" readonly="isReadonly"></rating>
+      </p>
+    </div>
+
+    
+      <button class="button button-block button-calm" on-touch="shareTwitter()"><i class="ion-social-twitter"></i>Share on Twitter</button>
+      <button class="button button-block button-calm" on-touch="shareFacebook()"><i class="ion-social-facebook"></i>Share on Facebook</button>
+      <button class="button button-block button-positive" on-touch="closeFinishModal()">Done</button>
+    
+  </ion-content>
+</ion-modal-view>

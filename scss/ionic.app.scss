@@ -1,0 +1,191 @@
+/*
+To customize the look and feel of Ionic, you can override the variables
+in ionic's _variables.scss file.
+
+For example, you might change some of the default colors:
+
+$light:                           #fff !default;
+$stable:                          #f8f8f8 !default;
+$positive:                        #387ef5 !default;
+$calm:                            #11c1f3 !default;
+$balanced:                        #33cd5f !default;
+$energized:                       #ffc900 !default;
+$assertive:                       #ef473a !default;
+$royal:                           #886aea !default;
+$dark:                            #444 !default;
+*/
+
+$balanced: #263238 !default;
+$royal: #607D8B !default;
+$positive: #990000 !default;
+
+// The path for our ionicons font files, relative to the built CSS in www/css
+$ionicons-font-path: "../lib/ionic/fonts" !default;
+
+// Include all of Ionic
+@import "www/lib/ionic/scss/ionic";
+
+@import "browse-location";
+
+
+// Buttons
+.button-bar {
+  a.button, button.button {
+    padding: 5px;
+    border-radius: 0 !important;
+  }
+}
+
+.open-leaderboards {
+  text-align: right;
+  color: $positive;
+}
+
+
+#browse-view{
+  .scroll{
+    width:100%;
+    height:100%;
+  }
+  .list{
+    top: -24px;
+  }
+  .button-bar > .button:first-child, .button-bar > .button:last-child{
+    border-radius: 0;
+  }
+}
+
+#tour-details-view {
+  .scroll {
+    height: 100%;
+  }
+}
+
+ion-header-bar {
+  a.btn-faq {
+    position: absolute;
+    right: 5px;
+    top: 5px;
+  }
+  .title.title-center {
+    left: 0;
+    right: 0;
+  }
+}
+
+
+.angular-google-map-container {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  left: 0;
+}
+
+.map-wrapper {
+  position:relative;
+  height: 100%;
+  width: 100%;
+}
+
+.locations-list {
+  li {
+    padding: 10px 10px
+  }
+}
+
+.button-bar-browse {
+  position: absolute;
+  top: 0;
+  z-index: 100;
+}
+
+.browse-list .item:first-child {
+  margin-top: 77px;
+}
+
+label {
+  img {
+    height: 28px;
+    float: left;
+  }
+  .filter-label {
+    margin-left: 30px;
+  }
+}
+
+.modal {
+  .bar {
+    padding: 0 0;
+  }
+}
+
+//.modal {
+//  top: 5%;
+//  right: 5%;
+//  bottom: 5%;
+//  left: 5%;
+//  overflow: visible;
+//  min-height: 240px;
+//  width: 90%;
+//}
+
+p.rating {
+  text-align: center;
+  font-size: 2em;
+  margin-bottom: 1em;
+  color: $royal;
+}
+
+.directions {
+  margin-bottom: 2em;
+  color: $royal;
+
+  span {
+    font-size: 1.5em;
+  }
+
+  img {
+    display: inline-block;
+    height: 1.3em;
+    margin-right: 5px;
+  }
+}
+
+.bonus-clue-reveal {
+  color: $positive;
+}
+.bonus-clue-revealed {
+  font-weight: 700;
+}
+.bonus-clue-locked {
+  color: #808080;
+}
+
+#faq-index {
+  ol, ul {
+    list-style: circle;
+    margin-left: 20px;
+  }
+}
+
+#faq-content {
+  h3 {
+    padding: 10px 0px !important;
+    font-size: 1.5em;
+  }
+  p {
+    margin-bottom: 10px;
+  }
+}
+
+.labelledMarker {
+  font-size: 1.5em;
+  color: #1f1f1f;
+  font-weight: 700;
+
+  -webkit-text-stroke: 1px rgba(255,255,255,0.7);
+
+  text-shadow: -1px -1px 1px rgba(255,255,255,0.7), 1px -1px 1px rgba(255,255,255,0.7), -1px 1px 1px rgba(255,255,255,0.7), 1px 1px 1px rgba(255,255,255,0.7);
+
+}

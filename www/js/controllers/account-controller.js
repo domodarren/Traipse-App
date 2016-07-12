@@ -1,0 +1,193 @@
+(function () {
+  'use strict';
+  var app = angular.module('traipse');
+
+app.controller('AccountCtrl', function(
+  $scope, $state, $timeout, $localStorage, $http,
+  $ionicPopup, $ionicLoading, $ionicHistory, $ionicModal, 
+  AccountData, MyData, Constants) {
+
+  $scope.loginData = {};
+  $scope.loginView = true;
+
+  mixpanel.track("account view opened");
+
+  // --------------------------------------------------------------------------
+  $ionicModal.fromTemplateUrl('templates/modal-terms.html', {
+    scope: $scope,
+    animation: 'slide-in-up'
+  }).then(function(modal) {
+    $scope.termsModal = modal;
+  });
+
+  $scope.openTermsModal = function() {
+    $scope.termsModal.show();
+    mixpanel.track("terms viewed");
+  };
+  $scope.closeTermsModal = function() {
+    $scope.termsModal.hide();
+  };
+
+  $ionicModal.fromTemplateUrl('templates/modal-privacy.html', {
+    scope: $scope,
+    animation: 'slide-in-up'
+  }).then(function(modal) {
+    $scope.privacyModal = modal;
+  });
+
+  $scope.openPrivacyModal = function() {
+    $scope.privacyModal.show();
+    mixpanel.track("privacy policy viewed");
+  };
+  $scope.closePrivacyModal = function() {
+    $scope.privacyModal.hide();
+  };
+
+  // --------------------------------------------------------------------------
+  $scope.swapView = function(){
+    $scope.loginView = !$scope.loginView;
+  };
+
+  // --------------------------------------------------------------------------
+  $scope.login = function() {
+    // check to see if user has entered their email and password, then send to server
+    if ($scope.loginData.email && $scope.loginData.password) {
+      $ionicLoading.show({
+        template: 'Signing in...'
+      });
+
+      AccountData.login($scope.loginData.email, $scope.loginData.password).then(
+        function(result) {
+          // logged in
+          MyData.loadData().then(
+            function(result){
+              $ionicLoading.hide();
+
+              if ($scope.$storage.redirectTour) {
+                $state.go('tour-detail', {tourId: $scope.$storage.redirectTour});
+              }
+              else if ($scope.$storage.redirectLocation){
+                $state.go('location', {locationId: $scope.$storage.redirectLocation});
+              }
+              else {
+                $ionicHistory.goBack();
+              }
+            },
+            function(err){
+              $scope.showAlert('Error', 'Unable to load user data, please try again');
+            });
+
+        }, 
+        function(err) {
+          // login failed
+          $ionicLoading.hide();
+          $scope.showAlert(err.title, err.msg);
+        });
+    }
+    else {
+      $scope.showAlert('Incomplete Login', 'Please enter your email and password to proceed');
+    }
+  };
+
+  // --------------------------------------------------------------------------
+
+  $scope.resetPassword = function(){
+    if ($scope.loginData.email == '' || !$scope.loginData.email){
+      $scope.showAlert('Enter Email', 'Please enter an email');
+    }
+    else {
+      $http.post(Constants.serverUrl+'api/v1/users/reset_password.json', {email: $scope.loginData.email}).
+        success(function(data, status, headers, config) {
+          $scope.showAlert('Email sent', data.msg);
+        }).
+        error(function(data, status, headers, config) {
+          if (data) {
+            $scope.showAlert('Error', data.msg);
+          }
+          else {
+            $scope.showAlert('Error', "Error resetting password");
+          }
+        });
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  $scope.register = function() {
+    $ionicLoading.show({
+      template: 'Registering...'
+    });
+
+    // check to see if user has entered their name, email and password, then send to server
+    if ($scope.loginData.name && $scope.loginData.email && $scope.loginData.password) {
+
+      // camelcase if there are spaces
+      var split = $scope.loginData.name.split(' ');
+      for (var i = 0; i < split.length; i++) {
+        split[i] = split[i].charAt(0).toUpperCase() + split[i].slice(1);
+      }
+      $scope.loginData.name = split.join(' ');
+
+      AccountData.register($scope.loginData.name, $scope.loginData.email, $scope.loginData.password).then(
+        function(result){
+          $ionicLoading.hide();
+          $scope.loginData = {};
+
+          if ($scope.$storage.redirectTour) {
+            $state.go('tour-detail', {tourId: $scope.$storage.redirectTour});
+          }
+          else if ($scope.$storage.redirectLocation){
+            $state.go('location', {locationId: $scope.$storage.redirectLocation});
+          }
+          else {
+            $ionicHistory.goBack();
+          }
+        },
+        function(err){
+          $ionicLoading.hide();
+          $scope.showAlert(err.title, err.msg);
+        });
+    }
+    else {
+      $scope.showAlert('Incomplete Signup', 'Please enter your name, email, and password to proceed');
+    }
+  };
+
+  // --------------------------------------------------------------------------
+  var doLogout = function(){
+    AccountData.logout().then(
+      function(){
+        MyData.resetData();
+        $scope.loginData = {};
+        delete $scope.$storage.redirectTour;
+        delete $scope.$storage.redirectLocation;
+      });
+  };
+  $scope.logout = function() {
+    // check to see if there is any unsent data
+    if (MyData.anyUnsentData()) {
+      // A confirm dialog
+      var confirmPopup = $ionicPopup.confirm({
+        title: 'Offline Data',
+        template: 'There is offline data that has not been synced with the server so logging out will result in data loss. Continue?'
+      });
+      confirmPopup.then(function(res) {
+        if(res) {
+          doLogout();
+        } else {
+          console.log('You are not sure');
+
+          MyData.sendUnsentData();
+          $scope.showAlert('Data Sync', 'Attempting to sync now, please try logging out later.');
+        }
+      });
+    }
+    else {
+      doLogout();
+    }
+  };
+  // --------------------------------------------------------------------------
+
+
+});
+
+}());

@@ -1,0 +1,121 @@
+<ion-view view-title="Frequently Asked Questions">
+  <ion-nav-buttons side="left">
+    <button class="button button-icon ion-ios-arrow-back" ng-click="goBack()">
+    Back
+    </button>
+  </ion-nav-buttons>
+
+  <ion-content delegate-handle="myContent">
+
+  <div class="item item-divider">
+    Index
+  </div>
+
+  <div class="item item-text-wrap" id="faq-index">
+    <ul>
+      <li on-tap="scrollTo('q1')">What is Traipse?</li>
+      <li on-tap="scrollTo('q2')">How do I get Traipse?</li>
+      <li on-tap="scrollTo('q3')">What do I have to do to register and log in?</li>
+      <li on-tap="scrollTo('q4')">Are you going to do anything with my info?</li>
+      <li on-tap="scrollTo('q5')">I don’t see any Traipses in my area! I’m bummed.</li>
+      <li on-tap="scrollTo('q6')">How long does a Traipse take?</li>
+      <li on-tap="scrollTo('q7')">Can I do a Traipse at any time?</li>
+      <li on-tap="scrollTo('q8')">How far will I have to walk?</li>
+      <li on-tap="scrollTo('q9')">Is there a limit to the size of a group that can Traipse?</li>
+      <li on-tap="scrollTo('q10')">Does everyone in my group need to download and run the app?</li>
+      <li on-tap="scrollTo('q11')">I can’t find the next stop! What do I do?</li>
+      <li on-tap="scrollTo('q12')">It seems like I need to go on to private property to complete this Traipse challenge. That’s cool, right?</li>
+      <li on-tap="scrollTo('q13')">I completed a Traipse challenge at a business, but I didn’t get anything. What gives?</li>
+      <li on-tap="scrollTo('q14')">How does the scoring system work?</li>
+      <li on-tap="scrollTo('q15')">Is there any reward for speed?</li>
+      <li on-tap="scrollTo('q16')">I earned a score that qualifies for the Traipse leaderboard. When will my score be posted?</li>
+      <li on-tap="scrollTo('q17')">I wasn’t able to figure out a Traipse challenge but I really want to know the answer. Can you tell me?</li>
+      <li on-tap="scrollTo('q18')">I figured out a way to game the system so that I can have the best scores and exploit the participating businesses! Aren’t I awesome!</li>
+      <li on-tap="scrollTo('q19')">Can I get a customized Traipse for my group or event?</li>
+      <li on-tap="scrollTo('q20')">How can I get Traipse to come to my city?</li>
+      <li on-tap="scrollTo('q21')">What is the mailing address for Traipse?</li>
+
+    </ul>
+  </div>
+
+  <div class="item item-divider">
+    FAQ
+  </div>
+
+  <div class="item item-text-wrap" id="faq-content">  
+
+    <p id="q1"><b>What is Traipse?</b></p>
+
+    <p>Traipse is a smartphone application for both iOS (Apple) and Android devices that leads users on a themed tour of a historic business district, stopping along the way to learn interesting facts and complete riddles, brain-teasers, and other puzzles based on the surroundings. Traipse stops include local businesses, where users who complete the stop's challenge may be rewarded with a discount or free sample. Users will find Traipse to be great for a date night, bar crawl, shopping day, foodie adventure, kid-friendly activity, or history-themed team building exercise. In addition, users can compete with or against friends to earn the highest scores on each tour. For now, Traipse is only available in Staunton, Virginia.</p>
+
+    <h3>Setup</h3>
+
+    <p id="q2"><b>How do I get Traipse?</b></p>
+    <p>Traipse is available as a free download for iOS (Apple) and Android devices via Apple’s App Store, the Google Play Store, and the Amazon App Store. Simply use the store that corresponds to your mobile device and download Traipse!</p>
+    
+    <p id="q3"><b>What do I have to do to register and log in?</b></p>
+    <p>Once you have the app downloaded and installed on your device, open it and see the available Traipses near you. Before beginning a Traipse, you will be asked to register by entering your email address along with a username and password that will identify you in the Traipse system. You can also access the registration form directly by touching the “My Account” tab within the app.</p>
+
+    <p id="q4"><b>Are you going to do anything with my info?</b></p>
+    <p>Traipse collects anonymized information about usage of the app, but collects no other personally identifiable information aside from your email address. Traipse does not share your email address with third parties. Please see our <a href="#" on-tap="openPrivacyModal()">Privacy Policy</a> for more information.</p>
+
+    <p id="q5"><b>I don’t see any Traipses in my area! I’m bummed.</b></p>
+    <p>For now, Traipse is only available in the City of Staunton, Virginia, where beta testing is underway through a six-month trial. However, we hope to bring Traipse soon to a city near you! Please please <a href="mailto:go.traipse@gmail.com">contact us</a> if you are interested in helping to bring Traipse to your area.</p>
+
+    <h3>Operation</h3>
+    <p id="q6"><b>How long does a Traipse take?</b></p>
+    <p>Traipses can take anywhere from half an hour to three hours and up, depending on how much you want to stop and browse at the stops on the tour. The great thing about Traipse is you can do it at your own pace! The summary screen for each Traipse within the app will give an estimated completion time, assuming no lingering at any of the locations. You can even complete part of a Traipse, and then finish it on another day. Traipses you have begun will appear in the “My Traipses” tab of the app.</p>
+
+    <p id="q7"><b>Can I do a Traipse at any time?</b></p>
+    <p>Some Traipses are limited to daytime, evening, or certain days of the week, depending on when businesses are open and/or when landmarks are accessible. Within these parameters, though, you can Traipse any time you want! Some Traipse challenges do not require you to actually go in to a business, so you may be able to complete those when the business is not open; you just won’t be able to actually visit the business at that time, or take advantage of any promotional incentive that business may be offering.</p>
+
+    <p id="q8"><b>How far will I have to walk?</b></p>
+    <p>There are a variety of Traipses featuring different walking distances; the walking distance can also vary depending on if you choose to do the stops in order or not. The summary screen for each Traipse will contain an estimated walking distance for completing the stops in order. You are also free to use other means of getting between stops, like on a bicycle or using Staunton’s <a href="#" onClick="window.open('http://www.staunton.va.us/community/transportation/trolley-service', '_blank', 'location=yes');return false;">trolley shuttle.</a></p>
+
+    <p id="q9"><b>Is there a limit to the size of a group that can Traipse?</b></p>
+    <p>No, you can Traipse by yourself or with as many people as you’d like. It tends to be the most fun in a group no larger than six, so that you can all participate in solving the puzzles. Keeping your group small also helps you avoid disrupting the participating businesses or overcrowding any locations. It is also completely at the discretion of the business if they want to offer a Traipse discount or sample to everyone in the group or just the primary user (if they are offering such an incentive).</p>
+
+    <p id="q10"><b>Does everyone in my group need to download and run the app?</b></p>
+    <p>No, you only need one person to have the app, as long as that person is willing to share the information!</p>
+
+    <p id="q11"><b>I can’t find the next stop! What do I do?</b></p>
+    <p>Clicking the street address listed for the stop should open up your preferred mapping program with walking directions to the stop. These directions are set to precise latitude and longitude coordinates for the stop location. If you still can’t find the stop location, please please <a href="mailto:go.traipse@gmail.com">contact us</a>, and in the meantime you can skip the stop and move on to the next.</p>
+
+    <p id="q12"><b>It seems like I need to go on to private property to complete this Traipse challenge. That’s cool, right?</b></p>
+    <p>Absolutely not! You should never have to trespass in order to complete a Traipse challenge. So please don’t.</p>
+
+    <p id="q13"><b>I completed a Traipse challenge at a business, but I didn’t get anything. What gives?</b></p>
+    <p>Not all business locations on Traipse, especially those stops that do not require you to actually enter the business, are participating Traipse businesses. They’re just places we think are interesting, worth knowing about, or are particularly conducive to a good puzzle. Even among the participating businesses, It is completely up to the business if they choose to offer any kind of promotional incentive to Traipse users, and that can change at any time at their discretion.</p>
+
+    <p id="q14"><b>How does the scoring system work?</b></p>
+    <p>Traipse scores are tabulated based on the difficulty level of the stop challenge and the number of hints taken. The formula is (Difficulty Level x 2) – (Hints Taken x 2), and successful completion of the bonus puzzle is worth 25 points. So completing a stop with difficulty level 4, using one hint, would yield a score of 6 for that stop.</p>
+
+    <p id="q15"><b>Is there any reward for speed?</b></p>
+    <p>No, there is no incentive for completing a Traipse fast. So take your time, be safe, and enjoy exploring the city and its businesses.</p>
+
+    <p id="q16"><b>I earned a score that qualifies for the Traipse leaderboard. When will my score be posted?</b></p> 
+    <p>There is a delay for processing and verifying your score before it appears on the website. Please be patient as we work to streamline the scoring system.</p>
+
+    <p id="q17"><b>I wasn’t able to figure out a Traipse challenge but I really want to know the answer. Can you tell me?</b></p>
+    <p>If you can’t figure one out and you’re dying to know how to solve it, please <a href="mailto:go.traipse@gmail.com">contact us</a> for solutions. We’re working on a way to make solutions easily available for those who have finished a Traipse without compromising the integrity of the competition.</p>
+
+    <p id="q18"><b>I figured out a way to game the system so that I can have the best scores and exploit the participating businesses! Aren’t I awesome!</b></p>
+    <p>No, you’re not. Please don’t cheat. The mission of Traipse is to help people have fun and to support local businesses. So please don’t do anything that keeps others from having fun or negatively impacts participating businesses. We also will deactivate the Traipse user account of anyone we believe is engaging in any activity that fits that description.</p>
+
+    <h3>Other</h3>
+    <p id="q19"><b>Can I get a customized Traipse for my group or event?</b></p>
+    <p>You sure can! Customized Traipses are perfect for teambuilding and conference activities, and even as fun activities for guests at family events such as weddings! There is a reasonable fee for creation of customized Traipses depending on the parameters; please <a href="mailto:go.traipse@gmail.com">contact us</a> for more information.</p> 
+    
+    <p id="q20"><b>How can I get Traipse to come to my city?</b></p>
+    <p>Traipse works well in locations with walkable, historic districts, with a large percentage of locally owned businesses. We are especially looking to expand to locations where Traipse can get logistical and/or financial support from public agencies (e.g. tourism and economic development offices) and where there are people passionate about history, games, and their town who can assist in generating content. If you think your location is ripe for Traipse, please please <a href="mailto:go.traipse@gmail.com">contact us</a>.</p>
+
+    <h3>Company Info</h3>
+    <p id="q21"><b>What is the mailing address for Traipse?</b></p>
+    <p>Traipse LLC<br>
+    222 S. Washington St.<br>
+    Staunton, VA 24401</p>
+  </div>
+  </ion-content>
+</ion-view>
+
+  

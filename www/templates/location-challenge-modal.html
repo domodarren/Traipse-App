@@ -1,0 +1,46 @@
+<ion-modal-view id="location-challenge">
+  <ion-header-bar align-title="center">
+    <h1 class="title">Challenge Riddle</h1>
+    <div class="buttons">
+      <button class="button button-icon icon ion-ios-close-empty" on-touch="closeChallengeModal()"></button>
+    </div>
+  </ion-header-bar>
+  <form ng-submit="submitChallenge(modalChallenge)">
+  <ion-content>
+    
+      <div class="challenge-question">
+        <h3>
+          "{{modalChallenge.question}}"
+        </h3>
+        <p>
+          Difficulty:
+          <span ng-if="modalChallenge.difficulty">{{modalChallenge.difficulty}}/5</span>
+          <span ng-if="!modalChallenge.difficulty">{{location.difficulty}}/5</span>
+        </p>
+
+      </div>
+      <div class="row">
+        <div class="col">
+
+          <div class="button button-block" ng-repeat="hint in hints" on-tap="revealHint(hint)" ng-if="hint.bonus == false">
+            <span ng-show="$storage.myData.hints.indexOf(hint.id) == -1">reveal hint</span>
+            <span ng-show="$storage.myData.hints.indexOf(hint.id) > -1">{{hint.body}}</span>
+          </div>
+
+          <ion-input class="item item-input">
+            <input type="text" placeholder="enter answer" ng-model="submissionData.submission">
+          </ion-input>
+
+        </div>
+      </div>
+    
+  </ion-content>
+  <ion-footer-bar>
+    <div class="button-bar">
+      <button class="button" on-touch="closeChallengeModal()">Close Challenge</button>
+      <button class="button button-positive" type="submit" ng-show="$storage.myData.challenges.indexOf(modalChallenge.id) == -1">Submit Challenge</button>
+      <!-- <div class="button button-block button-stable" ng-show="$storage.myData.challenges.indexOf(modalChallenge.id) > -1">Unlocked!</div> -->
+    </div>
+  </ion-footer-bar>
+  </form>
+</ion-modal-view>

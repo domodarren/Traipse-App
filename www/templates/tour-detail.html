@@ -1,0 +1,60 @@
+<!--
+This template loads for the 'tab.friend-detail' state (app.js)
+'friend' is a $scope variable created in the FriendsCtrl controller (controllers.js)
+The FriendsCtrl pulls data from the Friends service (service.js)
+The Friends service returns an array of friend data
+-->
+<ion-view view-title="{{tour.name}}" cache-view="false" id="tour-details-view">
+  <ion-nav-buttons side="left">
+    <button class="button button-icon ion-ios-arrow-back" ng-click="goBack()">
+    Back
+    </button>
+  </ion-nav-buttons>
+
+  <ion-content>
+    <div class="button-bar button-bar-browse">
+      <button class="button" ng-class="{'button-positive': $storage.showTourMap}" on-tap="swapView()">Map</button>
+      <button class="button" ng-class="{'button-positive': !$storage.showTourMap}" on-tap="swapView()">List</button>
+    </div>
+
+    <div ng-if="!$storage.showTourMap">
+
+      <ion-item class="item item-divider" type="item-text-wrap">
+        <h2>Points Earned: {{tourPoints}}</h2>
+      </ion-item>
+      <img id="image-tour" ng-src="{{tour.image}}" style="width: 100%">
+      <div class="padding">
+        <h3>Description</h3>
+        <p ng-bind-html="tour.description | linky | externalLinks"></p>
+        <p>
+          Approximate time: {{tour.duration}} hours
+        </p>
+      </div>
+
+      <ion-list>
+        <div ng-if="tour.challenge">
+          <ion-item class="item item-icon-right" type="item-text-wrap" ng-if="completedCount == 0">
+            Bonus Puzzle
+            <i class="icon ion-locked"></i>
+          </ion-item>
+          <ion-item class="item item-icon-right" type="item-text-wrap" ng-if="completedCount > 0" on-tap="openModal()">
+            Bonus Puzzle
+            <i class="icon ion-unlocked"></i>
+          </ion-item>
+        </div>
+        <ion-item class="item item-icon-right" ng-repeat="location in locations" type="item-text-wrap" on-tap="goToLocation(location)">
+          {{location.name}}
+          <i class="icon ion-checkmark-circled" ng-if="_.intersection($storage.myData.challenges, location.challenges).length == location.challenges.length"></i>
+        </ion-item>
+      </ion-list>
+    </div>
+    
+    <div class="map-wrapper" data-tap-disabled="true" ng-if="$storage.showTourMap">
+      <ui-gmap-google-map center='map.center' zoom='map.zoom' options="mapOptions" control="map.control">
+        <ui-gmap-markers type="'cluster'" typeOptions="typeOptions" models="locations" coords="'coords'" idkey="id" options="markerOptions" click="goToMarkerLocation">
+        </ui-gmap-markers>
+      </ui-gmap-google-map>
+    </div>
+
+  </ion-content>
+</ion-view>

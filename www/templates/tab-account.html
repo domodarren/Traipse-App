@@ -1,0 +1,77 @@
+<ion-view view-title="My Account">
+  <ion-nav-buttons side="right">
+    <a class="button" href="#/faq"><i class="icon ion-help"></i></a>
+  </ion-nav-buttons>
+  <ion-content>
+    <div ng-if="!$storage.accountData && !$storage.accountData.email">
+      <div class="row">
+        <div class="col">
+
+          <div class="button-bar">
+            <button class="button" ng-class="{'button-positive': loginView}" on-tap="swapView()">Login</button>
+            <button class="button" ng-class="{'button-positive': !loginView}"on-tap="swapView()">Sign Up</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="row" ng-if="loginView">
+        
+        <div class="col">
+          <form ng-submit="login()">
+            <ion-input class="item item-input">
+              <input type="email" placeholder="email" ng-model="loginData.email">
+            </ion-input>
+
+            <ion-input class="item item-input">
+              <input type="password" placeholder="password" ng-model="loginData.password">
+            </ion-input>
+
+            <button class="button button-block button-positive" type="submit">Login</button>
+          </form>
+          <br>
+          <h6 on-tap="resetPassword()">Forgot your password?</h6>
+        </div>
+      </div>
+
+      <div class="row" ng-if="!loginView">
+        <div class="col">
+          <form ng-submit="register()">
+            <ion-input class="item item-input">
+              <input type="text" placeholder="name" ng-model="loginData.name">
+            </ion-input>
+
+            <ion-input class="item item-input">
+              <input type="email" placeholder="email" ng-model="loginData.email">
+            </ion-input>
+
+            <ion-input class="item item-input">
+              <input type="password" placeholder="password - at least 8 characters" ng-model="loginData.password">
+            </ion-input>
+
+            <button class="button button-block button-positive" type="submit">Register</button>
+          </form>
+        </div>
+      </div>
+
+    </div>
+
+
+    <div ng-if="$storage.accountData && $storage.accountData.email">
+      <div class="row">
+        <div class="col">
+          Logged in as {{$storage.accountData.email}}
+          <button class="button button-block button-positive" on-tap="logout()">Logout</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col">
+        <h6 on-tap="openTermsModal()">Terms of Use</h6>
+        <h6 on-tap="openPrivacyModal()">Privacy Policy</h6>
+        <a ui-sref='faq'><h6>Frequently Asked Questions</h6></a>
+      </div>
+    </div>
+
+  </ion-content>
+</ion-view>

@@ -1,0 +1,50 @@
+<ion-view view-title="My Traipses" cache-view="false">
+  <ion-nav-buttons side="right">
+    <a class="button" href="#/faq"><i class="icon ion-help"></i></a>
+  </ion-nav-buttons>
+  <ion-content>
+    <div ng-show="!$storage.accountData.email || ($storage.accountData.email == '')">
+      <div class="row">
+        <div class="col">
+          <p>
+            Please login to your account to view your started tours.
+          </p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col">
+          <button class="button button-block button-positive" on-tap="goToAccount(modalTour)">
+              Login or Signup
+            </button>
+        </div>
+      </div>
+    </div>
+    <ion-list ng-show="$storage.accountData.email">
+      <ion-item class="item item-divider row" type="item-text-wrap">
+        <div class="col">
+          <h2>Total points: {{points}}</h2>
+        </div>
+        <div class="col open-leaderboards" ng-click="openBrowser('leaderboards')">
+          <div><i class="icon ion-android-list"></i>&nbsp;&nbsp;View Leaderboards</div>
+        </div>
+      </ion-item>
+
+      <ion-item class="item item-divider" type="item-text-wrap" ng-if="$storage.myData.tours.length > 0">
+        <h2>Tours</h2>
+      </ion-item>
+
+      <ion-item class="item" ng-repeat="tour in tours" type="item-text-wrap" href="#/tour/{{tour.id}}">
+        <h2>{{tour.name}}</h2>
+      </ion-item>
+
+      <ion-item class="item item-divider" type="item-text-wrap" ng-if="$storage.myData.locations.length > 0">
+        <h2>Locations</h2>
+      </ion-item>
+
+      <ion-item class="item" ng-repeat="location in locations" type="item-text-wrap" href="#/locations/{{location.id}}">
+        <h2>{{location.name}}</h2>
+      </ion-item>
+
+    </ion-list>
+  </ion-content>
+</ion-view>

@@ -1,0 +1,100 @@
+// Shared Location & Tour styling
+
+#browse-location, #browse-tour, #location-view {
+  .content-body {
+    img {
+      max-width: 30px;
+    }
+    p {
+      margin-left: 10px;
+    }
+  }
+}
+
+#browse-location, #browse-tour {
+  ion-item {
+    span, i {
+      vertical-align: middle;
+    }
+    span {
+      font-size: 1.2em;
+    }
+    i {
+      font-size: 1.5em;
+      margin-right: 10px
+    }
+  }
+}
+
+
+// Location Challenge Modal
+#location-challenge {
+  form {
+    > div.row {
+      padding: 0 30px 30px;
+      text-align: center;
+    }
+    .challenge-question {
+      padding: 50px 30px 70px;
+      background-color: #263238;
+      margin-bottom: 20px;
+      h3, p {
+        color: #fff;
+      }
+      h3 {
+        font-style: italic;
+        font-weight: 300;
+        font-size: 22px;
+      }
+      p {
+        background-color: rgba(0,0,0,0.3);
+      }
+    }
+  }
+}
+
+#browse-tour {
+  .tour-header p {
+    background-color: #263238;
+  }
+}
+
+#location-challenge, #browse-tour {
+  .challenge-question, .tour-header {
+    position: relative;
+    text-align: center;
+    p {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 8px 0;
+      margin-bottom: 0;
+      color: #fff;
+    }
+  }
+}
+
+
+// View for a single location
+#location-view {
+  .location-directions {
+    text-align: center;
+    background-color: #f2f8f8;
+    border-bottom: 1px solid #eee;
+    margin: -5px 0 20px 0;
+    span {
+      text-transform: uppercase;
+      font-size: 0.9em;
+      color: #8699A2;
+      border-bottom: 1px solid #B9C3C7;
+      padding-bottom: 2px;
+    }
+    p {
+      font-size: 1.3em;
+      margin: 5px 0 0;
+      color: #607D8B;
+      font-weight: 500;
+    }
+  }
+}
