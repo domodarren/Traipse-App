@@ -17,8 +17,8 @@
     "shelljs": "^0.3.0"
   },
   "cordovaPlugins": [
-    "org.apache.cordova.dialogs",
-    "org.apache.cordova.inappbrowser",
+    "cordova-plugin-dialogs",
+    "cordova-plugin-inappbrowser",
     "cordova-plugin-x-toast",
     "cordova-plugin-x-socialsharing",
     "cordova-plugin-splashscreen",
@@ -28,7 +28,7 @@
     "cordova-plugin-console",
     "ionic-plugin-keyboard",
     "cordova-plugin-whitelist@1.2.1",
-    "cordova-plugin-inappbrowser"
+    "cordova-plugin-statusbar"
   ],
   "cordovaPlatforms": [
     "android",
