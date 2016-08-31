@@ -61,7 +61,6 @@ angular.module('traipse', ['ionic', 'traipse.services', 'uiGmapgoogle-maps', 'ui
 
     mixpanel.track("app started");
 
-    // Hide the accessory bar by default (remove this to show the accessory bar above the keyboard
     // for form inputs)
     if (window.cordova && window.cordova.plugins.Keyboard) {
       cordova.plugins.Keyboard.hideKeyboardAccessoryBar(true);
@@ -125,7 +124,7 @@ angular.module('traipse', ['ionic', 'traipse.services', 'uiGmapgoogle-maps', 'ui
 
   uiGmapGoogleMapApiProvider.configure({
     key: 'AIzaSyD2RXPsOgjrrk4eUCoh00fJKeQ2d7oz-8s',
-    v: '3.20'
+    v: '3'
   });
 
   // Ionic uses AngularUI Router which uses the concept of states
