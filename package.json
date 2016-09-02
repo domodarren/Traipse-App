@@ -23,6 +23,7 @@
     "cordova-plugin-x-socialsharing",
     "cordova-plugin-splashscreen",
     "cordova-plugin-file",
+    "cordova-plugin-file-transfer",
     "cordova-plugin-geolocation",
     "cordova-plugin-device",
     "cordova-plugin-console",

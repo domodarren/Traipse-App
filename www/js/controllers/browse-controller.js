@@ -18,7 +18,7 @@ app.controller('BrowseCtrl', function(
   $scope.typeOptions = {
     ignoreHidden: true,
     maxZoom: 20,
-    imagePath: 'https://cdn.rawgit.com/mahnunchik/markerclustererplus/master/images/m'
+    imagePath: 'img/markers/m'
   };
   $scope.markerControlsTours = {};
   $scope.markerControlsLocations = {};
@@ -83,6 +83,8 @@ app.controller('BrowseCtrl', function(
     }
     $ionicLoading.hide();
     $rootScope.mapLoaded = true;
+
+    $scope.addGeoMarker();
   };
 
   $scope.toggleToursOnly = function(){
@@ -175,9 +177,32 @@ app.controller('BrowseCtrl', function(
       $scope.markerControlsTours.clean();
 
     }
+    $scope.addGeoMarker();
   };
 
   // --------------------------------------------------------------------------
+
+  $scope.addGeoMarker = function() {
+      var realMap = $scope.map.control.getGMap();
+      function startGeoMarker() {
+        $scope.myGeoMarker = new GeolocationMarker(realMap);
+        $scope.myGeoMarker.setCircleOptions({
+          visible:false
+        });
+      }
+
+      // load the current-position geomarker library - needs to be done here because it'll break
+      // if gmaps JS isn't loaded...
+      if(typeof GeolocationMarker != 'object') {
+        var script = document.createElement('script');
+        script.src = 'lib/geolocation-marker.js';
+        script.type = 'text/javascript';
+        script.onload = startGeoMarker;
+        document.getElementsByTagName('head')[0].appendChild(script);
+      } else {
+        startGeoMarker();
+      }
+  };
 
   $scope.refreshMap = function() {
     $ionicLoading.show({
@@ -195,25 +220,7 @@ app.controller('BrowseCtrl', function(
           $scope.map.center.latitude = position.coords.latitude;
           $scope.map.center.longitude = position.coords.longitude;
 
-          var realMap = $scope.map.control.getGMap();
-          function startGeoMarker() {
-            $scope.myGeoMarker = new GeolocationMarker(realMap);
-            $scope.myGeoMarker.setCircleOptions({
-              visible:false
-            });
-          }
-
-          // load the current-position geomarker library - needs to be done here because it'll break
-          // if gmaps JS isn't loaded...
-          if(typeof GeolocationMarker != 'object') {
-            var script = document.createElement('script');
-            script.src = 'lib/geolocation-marker.js';
-            script.type = 'text/javascript';
-            script.onload = startGeoMarker;
-            document.getElementsByTagName('head')[0].appendChild(script);
-          } else {
-            startGeoMarker();
-          }
+          $scope.addGeoMarker();
 
           mixpanel.track("map / coords refreshed", {lat: position.coords.latitude, long: position.coords.longitude});
 

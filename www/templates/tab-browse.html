@@ -11,7 +11,7 @@
       <button class="button" ng-class="{'button-positive': !$storage.showMap}"on-tap="swapView()">List</button>
     </div>
 
-    <ion-list ng-if="$storage.showMap == false" class="browse-list">
+    <ion-list ng-show="$storage.showMap == false" class="browse-list">
 
       <div>
         <ion-item class="item-divider">
@@ -32,18 +32,18 @@
       </div> -->
     </ion-list>
 
-    <div class="map-wrapper" data-tap-disabled="true" ng-if="$storage.showMap">
+    <div class="map-wrapper" data-tap-disabled="true" ng-show="$storage.showMap">
       <ui-gmap-google-map center='map.center' zoom='map.zoom' options="mapOptions" control="map.control">
-        <ui-gmap-markers type="'cluster'" typeOptions="typeOptions" models="tours" coords="'coords'" idkey="id" click="openTourMarker" options="tourMarkerOptions" ng-if="$storage.displayFilters.toursOnly && tourDataReady" control="markerControlsTours" clusterOptions="{ imagePath: '//cdn.rawgit.com/mahnunchik/markerclustererplus/master/images/m' }">
+        <ui-gmap-markers type="'cluster'" typeOptions="typeOptions" models="tours" coords="'coords'" idkey="id" click="openTourMarker" options="tourMarkerOptions" ng-if="$storage.displayFilters.toursOnly && tourDataReady" control="markerControlsTours" clusterOptions="{ imagePath: 'img/markers/m' }">
         </ui-gmap-markers>
-        <ui-gmap-markers type="'cluster'" typeOptions="typeOptions" models="locations" coords="'coords'" idkey="id" click="openMarker" options="markerOptions" ng-if="$storage.displayFilters.allLocations" control="markerControlsLocations" clusterOptions="{ imagePath: '//cdn.rawgit.com/mahnunchik/markerclustererplus/master/images/m' }">
+        <ui-gmap-markers type="'cluster'" typeOptions="typeOptions" models="locations" coords="'coords'" idkey="id" click="openMarker" options="markerOptions" ng-if="$storage.displayFilters.allLocations" control="markerControlsLocations" clusterOptions="{ imagePath: 'img/markers/m' }">
         </ui-gmap-markers>
       </ui-gmap-google-map>
     </div>
 
   </ion-content>
 
-  <ion-footer-bar align-title="center" class="bar-positive" ng-if="$storage.showMap">
+  <ion-footer-bar align-title="center" class="bar-positive" ng-show="$storage.showMap">
     <h1 class="title" on-tap="openFilterModal()">Map Filters</h1>
   </ion-footer-bar>
 
