@@ -14,7 +14,7 @@ app.controller('TourDetailCtrl', function(
   // map defaults
   $scope.map = { 
     center: { latitude: 38.156981, longitude: -79.056817 }, 
-    zoom: 10,
+    zoom: 14,
     control: {}
   };
 
@@ -22,7 +22,7 @@ app.controller('TourDetailCtrl', function(
   $scope.typeOptions = {
     ignoreHidden: true,
     maxZoom: 20,
-    imagePath: 'https://cdn.rawgit.com/mahnunchik/markerclustererplus/master/images/m'
+    imagePath: 'img/markers/m'
   };
 
   $scope.$storage = $localStorage;
@@ -75,7 +75,42 @@ app.controller('TourDetailCtrl', function(
         })
       });
     }
+    // go to user's current map position - always starting from Staunton doesn't make much sense
+    navigator.geolocation.getCurrentPosition(
+      function(position) {
+        console.log("moving tour map to current pos");
+        $scope.map.center.latitude = position.coords.latitude;
+        $scope.map.center.longitude = position.coords.longitude;
+      },
+      function(e) {
+      }
+    );
+    // add the current position marker
+    $scope.addGeoMarker();
   }, 300);
+
+  $scope.addGeoMarker = function() {
+      function startGeoMarker() {
+        var realMap = $scope.map.control.getGMap();
+        $scope.myGeoMarker = null;
+        $scope.myGeoMarker = new GeolocationMarker(realMap);
+        $scope.myGeoMarker.setCircleOptions({
+          visible:false
+        });
+      }
+
+      // load the current-position geomarker library - needs to be done here because it'll break
+      // if gmaps JS isn't loaded...
+      if(typeof GeolocationMarker != 'function' && typeof GeolocationMarker != 'object') {
+        var script = document.createElement('script');
+        script.src = 'lib/geolocation-marker.js';
+        script.type = 'text/javascript';
+        script.onload = startGeoMarker;
+        document.getElementsByTagName('head')[0].appendChild(script);
+      } else {
+        startGeoMarker();
+      }
+  };
 
   // --------------------------------------------------------------------------
 
@@ -137,21 +172,21 @@ app.controller('TourDetailCtrl', function(
 
   $scope.bonusHints = [];
   
-  console.log($scope.tour);
-  console.log(idFilter($scope.$storage.traipseData.challenges, $scope.tour.challenge));
-  angular 
+  //console.log($scope.tour);
+  //console.log(idFilter($scope.$storage.traipseData.challenges, $scope.tour.challenge));
+  //angular 
 
   angular.forEach(idFilter($scope.$storage.traipseData.challenges, $scope.tour.challenge).hints, function(value, key) {
     $scope.bonusHints.push(idFilter($scope.$storage.traipseData.hints, value));
   });
 
-  console.log($scope.bonusHints);
+  //console.log($scope.bonusHints);
 
   $scope.completedCount = 0;
   angular.forEach($scope.locations, function(value, key) {
     $scope.completedCount += _.intersection($scope.$storage.myData.challenges, value.challenges).length
   });
-  console.log($scope.completedCount);
+  //console.log($scope.completedCount);
   
 
   // populate bonusHints with the tour's bonus question hints
@@ -304,6 +339,10 @@ app.controller('TourDetailCtrl', function(
     else {
       $scope.$storage.showTourMap = true;
       mixpanel.track("browse switched to map view");
+      $timeout(function() {
+        $scope.map.control.refresh();
+        console.log("called map refresh");
+      }, 100);
     }
   };
 

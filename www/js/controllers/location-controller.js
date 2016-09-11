@@ -59,13 +59,30 @@ app.controller('LocationCtrl', function(
   $scope.openMapApp = function() {
     var geoUrl;
     var mapLoc;
+    //TODO: replace with check for Google Maps, and use appropriate comgooglemaps-x-callback:// URL
+    //on iOS and a google.navigation Intent URL on Android
     if ($ionicPlatform.is('android')) {
-      geoUrl = 'geo:0,0?q=' + $scope.location.lat.toString() + ',' + $scope.location.lng.toString();
+      geoUrl = 'google.navigation:q=' + $scope.location.lat.toString() + ',' + $scope.location.lng.toString() + '&mode=w';
       mapLoc = '_system';
+      console.log('navigate using: '+geoUrl);
+      $window.open(geoUrl, mapLoc);
     } else if ($ionicPlatform.is('ios')) {
-      //https://developer.apple.com/library/ios/featuredarticles/iPhoneURLScheme_Reference/MapLinks/MapLinks.html
-      geoUrl = 'maps:daddr=' + $scope.location.lat.toString() + ',' + $scope.location.lng.toString();
-      mapLoc = '_blank';
+      var scheme = 'comgooglemaps-x-callback://';
+      appAvailability.check(scheme,
+        function() {
+          //launch Google maps
+          geoUrl = scheme + '?daddr=' + $scope.location.lat.toString() + ',' + $scope.location.lng.toString() + '&directionsmode=walking&x-source=Traipse&x-success=go-traipse://?resume=1';
+          console.log('navigate using: '+geoUrl);
+          $window.open(geoUrl, mapLoc);
+        },
+        function() {
+          //launch system default maps app and hope for the best
+          //https://developer.apple.com/library/ios/featuredarticles/iPhoneURLScheme_Reference/MapLinks/MapLinks.html
+          geoUrl = 'maps:daddr=' + $scope.location.lat.toString() + ',' + $scope.location.lng.toString();
+          console.log('navigate using: '+geoUrl);
+          $window.open(geoUrl, mapLoc);
+        }
+      );
     }
 
     // $ionicPlatform.ready(function() {
@@ -73,7 +90,6 @@ app.controller('LocationCtrl', function(
     //   directions.navigateToAddress($scope.location.address);
     // });
 
-    $window.open(geoUrl, mapLoc);
 
     // track if directions were requested
     mixpanel.track("requested directions", {

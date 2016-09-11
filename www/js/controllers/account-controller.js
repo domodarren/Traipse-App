@@ -89,6 +89,47 @@ app.controller('AccountCtrl', function(
     }
   };
 
+  $scope.googleLogin = function() {
+    $ionicLoading.show({
+        template: 'Logging in...'
+    });
+
+    window.plugins.googleplus.login(
+      {},
+      function(user_data) {
+        //if login succeeded, submit the data to API for login
+        AccountData.googleLogin(user_data).then(
+          function(result) {
+            MyData.loadData().then(
+              function(result){
+                $ionicLoading.hide();
+  
+                if ($scope.$storage.redirectTour) {
+                  $state.go('tour-detail', {tourId: $scope.$storage.redirectTour});
+                }
+                else if ($scope.$storage.redirectLocation){
+                  $state.go('location', {locationId: $scope.$storage.redirectLocation});
+                }
+                else {
+                  $ionicHistory.goBack();
+                }
+              },
+              function(err){
+                $ionicLoading.hide();
+                $scope.showAlert('Error', 'Unable to load user data, please try again');
+              });
+          },
+          function(err) {
+            $ionicLoading.hide();
+            console.log('error with account data google login');
+          }
+      },
+      function(err) {
+        $ionicLoading.hide();
+        console.log('error with device google login');
+      }
+  };
+
   // --------------------------------------------------------------------------
 
   $scope.resetPassword = function(){

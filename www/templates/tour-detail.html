@@ -17,9 +17,9 @@ The Friends service returns an array of friend data
       <button class="button" ng-class="{'button-positive': !$storage.showTourMap}" on-tap="swapView()">List</button>
     </div>
 
-    <div ng-if="!$storage.showTourMap">
+    <div ng-show="!$storage.showTourMap">
 
-      <ion-item class="item item-divider" type="item-text-wrap">
+      <ion-item class="item item-divider item-text-wrap" type="item-text-wrap">
         <h2>Points Earned: {{tourPoints}}</h2>
       </ion-item>
       <img id="image-tour" ng-src="{{tour.image}}" style="width: 100%">
@@ -33,7 +33,7 @@ The Friends service returns an array of friend data
 
       <ion-list>
         <div ng-if="tour.challenge">
-          <ion-item class="item item-icon-right" type="item-text-wrap" ng-if="completedCount == 0">
+          <ion-item class="item item-icon-right item-text-wrap" type="item-text-wrap" ng-if="completedCount == 0">
             Bonus Puzzle
             <i class="icon ion-locked"></i>
           </ion-item>
@@ -49,7 +49,7 @@ The Friends service returns an array of friend data
       </ion-list>
     </div>
     
-    <div class="map-wrapper" data-tap-disabled="true" ng-if="$storage.showTourMap">
+    <div class="map-wrapper" data-tap-disabled="true" ng-show="$storage.showTourMap">
       <ui-gmap-google-map center='map.center' zoom='map.zoom' options="mapOptions" control="map.control">
         <ui-gmap-markers type="'cluster'" typeOptions="typeOptions" models="locations" coords="'coords'" idkey="id" options="markerOptions" click="goToMarkerLocation">
         </ui-gmap-markers>
