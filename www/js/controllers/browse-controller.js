@@ -206,7 +206,7 @@ app.controller('BrowseCtrl', function(
       }
   };
 
-  $scope.refreshMap = function(init) {
+  $scope.refreshMap = function(cb) {
     $ionicLoading.show({
       template: 'Loading location data...',
       duration: 5000
@@ -215,24 +215,11 @@ app.controller('BrowseCtrl', function(
     $ionicPlatform.ready(function(){
       navigator.geolocation.getCurrentPosition(
         function(position) {
-          //if 'init' is set to true, use the user's current pos; otherwise
-          //use stored position/zoom/etc
-          if(init === true) {
-            $scope.$storage.currentLat = position.coords.latitude;
-            $scope.$storage.currentLng = position.coords.longitude;
+          $scope.$storage.currentLat = position.coords.latitude;
+          $scope.$storage.currentLng = position.coords.longitude;
 
-            $scope.map.center.latitude = position.coords.latitude;
-            $scope.map.center.longitude = position.coords.longitude;
-          }
-          /*
-          } else {
-            $scope.map.center.currentLat = $scope.$storage.currentLat;
-            $scope.map.center.currentLng = $scope.$storage.currentLng;
-            $scope.map.center.latitude = $scope.$storage.currentLat;
-            $scope.map.center.longitude = $scope.$storage.currentLng;
-
-          }
-          */
+          $scope.map.center.latitude = position.coords.latitude;
+          $scope.map.center.longitude = position.coords.longitude;
 
           //$scope.addGeoMarker();
 
@@ -249,7 +236,11 @@ app.controller('BrowseCtrl', function(
               $scope.showAlert('No new tours', 'Unable to load new tours, please try again later and check your connection :(');
               updateBrowseData();
 
-            });
+          });
+            
+          if(typeof cb == 'function') {
+            cb();
+          }
         },
         function(e) {
           $scope.showAlert('GPS Error', 'We cannot show you nearby Traipses because your location feature is not turned on. ' + "Error: " + e.code + " " + e.message);
@@ -266,21 +257,21 @@ app.controller('BrowseCtrl', function(
 
   $timeout(function(){
     if (!$rootScope.mapLoaded) {
-      $scope.refreshMap();
-
-      // add map event callback functions
-      $scope.map.control.getGMap().addListener('center_changed', function() {
+      $scope.refreshMap(function() {
+        // add map event callback functions
+        $scope.map.control.getGMap().addListener('center_changed', function() {
           var map = $scope.map.control.getGMap();
           var pos = map.getCenter();
           $scope.$storage.currentLat = pos.lat();
           $scope.$storage.currentLng = pos.lng();
           console.log("new map center: "+pos.toString());
-      });
-      $scope.map.control.getGMap().addListener('zoom_changed', function() {
+        });
+        $scope.map.control.getGMap().addListener('zoom_changed', function() {
           var map = $scope.map.control.getGMap();
           var zoom = map.getZoom();
           $scope.$storage.currentZoom = zoom;
           console.log("new map zoom: "+zoom);
+        });
       });
     } else {
       updateBrowseData();
@@ -292,7 +283,9 @@ app.controller('BrowseCtrl', function(
     }
 
     $ionicPlatform.ready(function(){
+      $timeout(function() {
         $scope.addGeoMarker();
+      }, 1000);
     });
 
   }, 500);
@@ -499,7 +492,9 @@ app.controller('BrowseCtrl', function(
 
   // refresh map on view enter
   $scope.$on('$ionicView.enter', function(){
-    $scope.map.control.refresh();
+    if(typeof $scope.map.control.refresh == 'function') {
+        $scope.map.control.refresh();
+    }
   });
 });
 

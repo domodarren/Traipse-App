@@ -4,7 +4,7 @@
 
 app.controller('AccountCtrl', function(
   $scope, $state, $timeout, $localStorage, $http,
-  $ionicPopup, $ionicLoading, $ionicHistory, $ionicModal, 
+  $ionicPopup, $ionicLoading, $ionicHistory, $ionicModal, $q,
   AccountData, MyData, Constants) {
 
   $scope.loginData = {};
@@ -91,11 +91,14 @@ app.controller('AccountCtrl', function(
 
   $scope.googleLogin = function() {
     $ionicLoading.show({
-        template: 'Logging in...'
+      template: 'Logging in...'
     });
 
     window.plugins.googleplus.login(
-      {},
+      {
+        webClientId: Constants.googleWebClientId,
+        offline: true
+      },
       function(user_data) {
         //if login succeeded, submit the data to API for login
         AccountData.googleLogin(user_data).then(
@@ -116,19 +119,137 @@ app.controller('AccountCtrl', function(
               },
               function(err){
                 $ionicLoading.hide();
-                $scope.showAlert('Error', 'Unable to load user data, please try again');
+                $scope.showAlert('Error', 'Unable to load g+ user data, please try again');
               });
           },
           function(err) {
             $ionicLoading.hide();
             console.log('error with account data google login');
           }
+        );
       },
       function(err) {
         $ionicLoading.hide();
         console.log('error with device google login');
       }
+    );
   };
+
+  $scope.facebookLogin = function() {
+    facebookConnectPlugin.getLoginStatus(function(success) {
+      if(success.status == 'connected') {
+        console.log('facebook login succeeded');
+        fbLoginSuccess(success);
+        /*
+        getFacebookProfileInfo(success.authResponse)
+        .then(function(profile) {
+          user_data = {
+            authResponse: success.authResponse,
+            userID: profile.id,
+            email: profile.email
+          };
+          AccountData.facebookLogin(success).then(
+            function(result) {
+              MyData.loadData().then(
+                function(result){
+                  $ionicLoading.hide();
+    
+                  if ($scope.$storage.redirectTour) {
+                    $state.go('tour-detail', {tourId: $scope.$storage.redirectTour});
+                  }
+                  else if ($scope.$storage.redirectLocation){
+                    $state.go('location', {locationId: $scope.$storage.redirectLocation});
+                  }
+                  else {
+                    $ionicHistory.goBack();
+                  }
+                },
+                function(err){
+                  $ionicLoading.hide();
+                  $scope.showAlert('Error', 'Unable to load fb user data, please try again');
+                });
+            },
+            function(err) {
+              $ionicLoading.hide();
+              console.log('error with account data facebook login');
+            }
+          );
+        //});
+        */
+      } else {
+        // need to attempt login
+        $ionicLoading.show({
+          template: 'Logging in...'
+        });
+        console.log('fb login status: ');
+        console.log(success);
+        facebookConnectPlugin.login(['email'], fbLoginSuccess, fbLoginError);
+      }
+    });
+  };
+
+  // aux. fb-related functions
+  var getFacebookProfileInfo = function(authResponse) {
+    var info = $q.defer();
+
+    facebookConnectPlugin.api('/me?fields=email,name&access_token=' + authResponse.accessToken, null,
+      function (response) {
+        console.log(response);
+        info.resolve(response);
+      },
+      function (response) {
+        console.log(response);
+        info.reject(response);
+      }
+    );
+    return info.promise;
+  };
+  var fbLoginSuccess = function(response) {
+    if(!response.authResponse) {
+      fbLoginError('no fb authresponse');
+      return;
+    }
+
+    getFacebookProfileInfo(response.authResponse).then(function(profile) {
+      _.extend(response, profile);
+      console.log('calling facebooklogin with:');
+      console.log(response);
+      AccountData.facebookLogin(response).then(
+        function(result) {
+          MyData.loadData().then(
+            function(result){
+              $ionicLoading.hide();
+
+              if ($scope.$storage.redirectTour) {
+                $state.go('tour-detail', {tourId: $scope.$storage.redirectTour});
+              }
+              else if ($scope.$storage.redirectLocation){
+                $state.go('location', {locationId: $scope.$storage.redirectLocation});
+              }
+              else {
+                $ionicHistory.goBack();
+              }
+            },
+            function(err){
+              $ionicLoading.hide();
+              $scope.showAlert('Error', 'Unable to load fb user data, please try again');
+            });
+        },
+        function(err) {
+          $ionicLoading.hide();
+          console.log('error with account data facebook login');
+        }
+      );
+    },
+    function(fail) {
+      console.log('failed to get fb profile info: '+fail);
+    });
+  };
+  var fbLoginError = function(reason) {
+    console.log('fb login failure: '+reason);
+    $ionicLoading.hide();
+  };
+
 
   // --------------------------------------------------------------------------
 

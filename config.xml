@@ -95,7 +95,11 @@
         <variable name="ANDROID_HOST" value=" " />
         <variable name="ANDROID_PATHPREFIX" value="/" />
     </plugin>
-    <plugin name="cordova-plugin-googleplus" spec="https://github.com/EddyVerbruggen/cordova-plugin-googleplus.git">
+    <plugin name="cordova-plugin-facebook4" spec="~1.7.3">
+        <variable name="APP_ID" value="295114874186367" />
+        <variable name="APP_NAME" value="Traipse" />
+    </plugin>
+    <plugin name="cordova-plugin-googleplus" spec="~5.0.2">
         <variable name="REVERSED_CLIENT_ID" value="com.googleusercontent.apps.706265412352-0q438sem4rfvjl097do99ma6d4au7c9b" />
     </plugin>
 </widget>
