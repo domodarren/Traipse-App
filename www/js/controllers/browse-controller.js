@@ -34,6 +34,23 @@ app.controller('BrowseCtrl', function(
 
   $scope.tourDataReady = false;
 
+  $scope.showMyLocation = false;
+
+  var updateMyLocation = function(){
+    $scope.myCoords = {
+      latitude: $scope.$storage.currentLat,
+      longitude: $scope.$storage.currentLng
+    };
+
+    $scope.showMyLocation = true;
+  }
+
+  $scope.myLocationOptions = {
+    icon: {
+      url: 'img/circle.png'
+    }
+  };
+
   // --------------------------------------------------------------------------
   // var filterStartLocations = function(){
   //   angular.forEach($scope.tours, function(value, key) {
@@ -83,6 +100,7 @@ app.controller('BrowseCtrl', function(
     }
     $ionicLoading.hide();
     $rootScope.mapLoaded = true;
+    updateMyLocation();
   };
 
   $scope.toggleToursOnly = function(){

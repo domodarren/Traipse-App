@@ -17,21 +17,24 @@
     "shelljs": "^0.3.0"
   },
   "cordovaPlugins": [
-    "cordova-plugin-dialogs",
-    "cordova-plugin-inappbrowser",
+    "org.apache.cordova.dialogs",
+    "org.apache.cordova.inappbrowser",
     "cordova-plugin-x-toast",
     "cordova-plugin-x-socialsharing",
     "cordova-plugin-splashscreen",
     "cordova-plugin-file",
-    "cordova-plugin-geolocation",
-    "cordova-plugin-device",
-    "cordova-plugin-console",
     "ionic-plugin-keyboard",
     "cordova-plugin-whitelist@1.2.1",
-    "cordova-plugin-statusbar"
+    "cordova-plugin-console",
+    "cordova-plugin-device",
+    "cordova-plugin-dialogs",
+    "cordova-plugin-geolocation",
+    "cordova-plugin-inappbrowser",
+    "cordova-plugin-whitelist",
+    "cordova-plugin-file-transfer"
   ],
   "cordovaPlatforms": [
-    "android",
-    "ios"
+    "ios",
+    "android"
   ]
 }

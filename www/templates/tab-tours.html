@@ -33,16 +33,16 @@
         <h2>Tours</h2>
       </ion-item>
 
-      <ion-item class="item" ng-repeat="tour in tours" type="item-text-wrap" href="#/tour/{{tour.id}}">
-        <h2>{{tour.name}}</h2>
+      <ion-item class="item item-text-wrap" ng-repeat="tour in tours" type="item-text-wrap" ui-sref="tour-detail({ tourId: tour.id })">
+        <p>{{tour.name}}</p>
       </ion-item>
 
       <ion-item class="item item-divider" type="item-text-wrap" ng-if="$storage.myData.locations.length > 0">
         <h2>Locations</h2>
       </ion-item>
 
-      <ion-item class="item" ng-repeat="location in locations" type="item-text-wrap" href="#/locations/{{location.id}}">
-        <h2>{{location.name}}</h2>
+      <ion-item class="item item-text-wrap" ng-repeat="location in locations" type="item-text-wrap" href="#/locations/{{location.id}}">
+        <p>{{location.name}}</p>
       </ion-item>
 
     </ion-list>

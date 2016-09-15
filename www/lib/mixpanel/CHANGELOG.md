@@ -1,7 +1,26 @@
+**2.9.4** (22 Jul 2016)
+- Cookie setting fix: return cookie setting function to its previous functionality of using days instead of seconds
+
+**2.9.3** (19 Jul 2016)
+- Autotrack: small tweaks
+
+**2.9.2** (19 Jul 2016)
+- Autotrack: enabled by default for 100% of projects (still no automatic data collection however)
+
+**2.9.1** (19 Jul 2016)
+- Autotrack: enabled by default for 25% of projects (still no automatic data collection however)
+
+**2.9.0** (19 Jul 2016)
+- Autotrack: easy and automatic data collection (disabled by default)
+
+**2.8.2** (12 Jul 2016)
+- reduce internal stats collection
+
 **2.8.1** (7 Jun 2016)
 - make `people` methods queue again between `reset()` and `identify()`
 
 **2.8.0** (6 Jun 2016)
+- Collect everything dev
 - `track_links()` and `track_forms()` can now take raw elements or element lists in addition to query selectors
 - add `reset()` method to handle logout flow (thanks @stefansedich)
 - catch exceptions during `_send_request()` (thanks @feychenie)

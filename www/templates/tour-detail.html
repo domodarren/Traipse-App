@@ -19,7 +19,7 @@ The Friends service returns an array of friend data
 
     <div ng-if="!$storage.showTourMap">
 
-      <ion-item class="item item-divider" type="item-text-wrap">
+      <ion-item class="item item-divider item-text-wrap" type="item-text-wrap">
         <h2>Points Earned: {{tourPoints}}</h2>
       </ion-item>
       <img id="image-tour" ng-src="{{tour.image}}" style="width: 100%">
@@ -34,16 +34,16 @@ The Friends service returns an array of friend data
       <ion-list>
         <div ng-if="tour.challenge">
           <ion-item class="item item-icon-right" type="item-text-wrap" ng-if="completedCount == 0">
-            Bonus Puzzle
+            <p>Bonus Puzzle</p>
             <i class="icon ion-locked"></i>
           </ion-item>
           <ion-item class="item item-icon-right" type="item-text-wrap" ng-if="completedCount > 0" on-tap="openModal()">
-            Bonus Puzzle
+            <p>Bonus Puzzle</p>
             <i class="icon ion-unlocked"></i>
           </ion-item>
         </div>
-        <ion-item class="item item-icon-right" ng-repeat="location in locations" type="item-text-wrap" on-tap="goToLocation(location)">
-          {{location.name}}
+        <ion-item class="item item-icon-right item-text-wrap" ng-repeat="location in locations" type="item-text-wrap" on-tap="goToLocation(location)">
+          <p>{{location.name}}</p>
           <i class="icon ion-checkmark-circled" ng-if="_.intersection($storage.myData.challenges, location.challenges).length == location.challenges.length"></i>
         </ion-item>
       </ion-list>
