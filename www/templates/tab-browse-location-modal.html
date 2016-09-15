@@ -24,9 +24,9 @@
         <ion-item class="item-divider">
           This location is a part of these tours:
         </ion-item>
-        <ion-item ng-repeat="tour in modalTours" on-tap="openTourModal(tour)">
-          <i class="ion-map"></i>
-          <span>{{tour.name}}</span>
+        <ion-item ng-repeat="tour in modalTours" on-tap="openTourModal(tour)" class="item-text-wrap item-icon-left">
+          <i class="icon ion-map"></i>
+          <p>{{tour.name}}</p>
         </ion-item>
       </ion-list>
     </div>

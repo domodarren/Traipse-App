@@ -46,12 +46,16 @@
 
     <p id="q1"><b>What is Traipse?</b></p>
 
-    <p>Traipse is a smartphone application for both iOS (Apple) and Android devices that leads users on a themed tour of a historic business district, stopping along the way to learn interesting facts and complete riddles, brain-teasers, and other puzzles based on the surroundings. Traipse stops include local businesses, where users who complete the stop's challenge may be rewarded with a discount or free sample. Users will find Traipse to be great for a date night, bar crawl, shopping day, foodie adventure, kid-friendly activity, or history-themed team building exercise. In addition, users can compete with or against friends to earn the highest scores on each tour. For now, Traipse is only available in Staunton, Virginia.</p>
+    <p ng-if="!isIOS">Traipse is a smartphone application for Android devices that leads users on a themed tour of a historic business district, stopping along the way to learn interesting facts and complete riddles, brain-teasers, and other puzzles based on the surroundings. Traipse stops include local businesses, where users who complete the stop's challenge may be rewarded with a discount or free sample. Users will find Traipse to be great for a date night, bar crawl, shopping day, foodie adventure, kid-friendly activity, or history-themed team building exercise. In addition, users can compete with or against friends to earn the highest scores on each tour. For now, Traipse is only available in Staunton, Virginia.</p>
+
+    <p ng-if="isIOS">Traipse is a smartphone application for iOS (Apple) devices that leads users on a themed tour of a historic business district, stopping along the way to learn interesting facts and complete riddles, brain-teasers, and other puzzles based on the surroundings. Traipse stops include local businesses, where users who complete the stop's challenge may be rewarded with a discount or free sample. Users will find Traipse to be great for a date night, bar crawl, shopping day, foodie adventure, kid-friendly activity, or history-themed team building exercise. In addition, users can compete with or against friends to earn the highest scores on each tour. For now, Traipse is only available in Staunton, Virginia.</p>
 
     <h3>Setup</h3>
 
     <p id="q2"><b>How do I get Traipse?</b></p>
-    <p>Traipse is available as a free download for iOS (Apple) and Android devices via Apple’s App Store, the Google Play Store, and the Amazon App Store. Simply use the store that corresponds to your mobile device and download Traipse!</p>
+    <p ng-if="!isIOS">Traipse is available as a free download for Android devices via the Google Play Store, and the Amazon App Store. Simply use the store that corresponds to your mobile device and download Traipse!</p>
+
+    <p ng-if="isIOS">Traipse is available as a free download for iOS (Apple) via Apple’s App Store. Simply use the store to download Traipse!</p>
     
     <p id="q3"><b>What do I have to do to register and log in?</b></p>
     <p>Once you have the app downloaded and installed on your device, open it and see the available Traipses near you. Before beginning a Traipse, you will be asked to register by entering your email address along with a username and password that will identify you in the Traipse system. You can also access the registration form directly by touching the “My Account” tab within the app.</p>

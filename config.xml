@@ -4,8 +4,8 @@
     <description>
         Explore the area through fun guided tours.
     </description>
-    <author email="mike@notiontheory.com" href="http://notiontheory.com/">
-      NotionTheory Team
+    <author email="dtwright@thirdwindow.co.uk" href="http://thirdwindow.co.uk/">
+      Third Window LLP
     </author>
     <content src="index.html" />
     <access origin="*" />

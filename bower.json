@@ -12,7 +12,8 @@
     "underscore": "^1.8.3",
     "lodash": "3.10.1",
     "imgcache.js": "https://github.com/chrisben/imgcache.js.git#^1.0.0",
-    "mixpanel": "^2.8.1"
+    "mixpanel": "^2.8.1",
+    "angular-ui-router": "^0.3.1"
   },
   "resolutions": {
     "angular-google-maps": "^2.3.2"

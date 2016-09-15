@@ -25,12 +25,12 @@
 
     <div style="padding:12px" ng-if="modalLocations">
       <ion-list>
-        <ion-item class="item-divider">
+        <ion-item class="item-divider item-text-wrap">
           This tour has the following locations:
         </ion-item>
-        <ion-item ng-repeat="location in modalLocations" on-tap="openLocationModal(location)">
-          <i class="ion-navigate"></i>
-          <span>{{location.name}}</span>
+        <ion-item ng-repeat="location in modalLocations" on-tap="openLocationModal(location)" class="item-text-wrap item-icon-left">
+          <i class="icon ion-navigate"></i>
+          <p>{{location.name}}</p>
         </ion-item>
       </ion-list>
     </div>

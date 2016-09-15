@@ -17,8 +17,8 @@
         <ion-item class="item-divider">
           Tours
         </ion-item>
-        <ion-item class="item" ng-repeat="tour in tours" ng-if="tour.active" type="item-text-wrap" on-tap="openTourModal(tour)">
-          <h2>{{tour.name}}</h2>
+        <ion-item class="item item-text-wrap" ng-repeat="tour in tours" ng-if="tour.active" type="item-text-wrap" on-tap="openTourModal(tour)">
+          <p>{{tour.name}}</p>
         </ion-item>
       </div>
 
@@ -38,6 +38,12 @@
         </ui-gmap-markers>
         <ui-gmap-markers type="'cluster'" typeOptions="typeOptions" models="locations" coords="'coords'" idkey="id" click="openMarker" options="markerOptions" ng-if="$storage.displayFilters.allLocations" control="markerControlsLocations" clusterOptions="{ imagePath: 'img/markers/m' }">
         </ui-gmap-markers>
+        <ui-gmap-marker ng-if="showMyLocation"
+          idKey='0'
+          coords='myCoords'
+          options='myLocationOptions'
+          >
+        </ui-gmap-marker>
       </ui-gmap-google-map>
     </div>
 

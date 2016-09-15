@@ -33,17 +33,17 @@ The Friends service returns an array of friend data
 
       <ion-list>
         <div ng-if="tour.challenge">
-          <ion-item class="item item-icon-right item-text-wrap" type="item-text-wrap" ng-if="completedCount == 0">
-            Bonus Puzzle
+          <ion-item class="item item-icon-right" type="item-text-wrap" ng-if="completedCount == 0">
+            <p>Bonus Puzzle</p>
             <i class="icon ion-locked"></i>
           </ion-item>
           <ion-item class="item item-icon-right" type="item-text-wrap" ng-if="completedCount > 0" on-tap="openModal()">
-            Bonus Puzzle
+            <p>Bonus Puzzle</p>
             <i class="icon ion-unlocked"></i>
           </ion-item>
         </div>
-        <ion-item class="item item-icon-right" ng-repeat="location in locations" type="item-text-wrap" on-tap="goToLocation(location)">
-          {{location.name}}
+        <ion-item class="item item-icon-right item-text-wrap" ng-repeat="location in locations" type="item-text-wrap" on-tap="goToLocation(location)">
+          <p>{{location.name}}</p>
           <i class="icon ion-checkmark-circled" ng-if="_.intersection($storage.myData.challenges, location.challenges).length == location.challenges.length"></i>
         </ion-item>
       </ion-list>
