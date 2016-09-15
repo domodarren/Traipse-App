@@ -100,6 +100,7 @@ app.controller('AccountCtrl', function(
         offline: true
       },
       function(user_data) {
+        console.log(JSON.stringify(user_data));
         //if login succeeded, submit the data to API for login
         AccountData.googleLogin(user_data).then(
           function(result) {
@@ -213,7 +214,7 @@ app.controller('AccountCtrl', function(
     getFacebookProfileInfo(response.authResponse).then(function(profile) {
       _.extend(response, profile);
       console.log('calling facebooklogin with:');
-      console.log(response);
+      console.log(JSON.stringify(response));
       AccountData.facebookLogin(response).then(
         function(result) {
           MyData.loadData().then(
@@ -246,7 +247,7 @@ app.controller('AccountCtrl', function(
     });
   };
   var fbLoginError = function(reason) {
-    console.log('fb login failure: '+reason);
+    console.log('fb login failure: '+JSON.stringify(reason));
     $ionicLoading.hide();
   };
 
