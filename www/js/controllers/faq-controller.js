@@ -9,8 +9,6 @@ app.controller('FaqCtrl', function($scope, $ionicHistory, $ionicModal, $ionicScr
 
   mixpanel.track("FAQ viewed");
 
-  $scope.isIOS = ionic.Platform.isIOS();
-
   $ionicModal.fromTemplateUrl('templates/modal-privacy.html', {
     scope: $scope,
     animation: 'slide-in-up'

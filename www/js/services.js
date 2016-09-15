@@ -430,6 +430,20 @@ angular.module('traipse.services', [])
 
       return deferred.promise;
     },
+    googleLogin: function(user_data) {
+      var deferred = $q.defer();
+      console.log('got G+ login req:');
+      console.log(user_data);
+      deferred.reject('stub');
+      return deferred.promise;
+    },
+    facebookLogin: function(user_data) {
+      var deferred = $q.defer();
+      console.log('got FB login req:');
+      console.log(user_data);
+      deferred.reject('stub');
+      return deferred.promise;
+    },
     register: function(name, email, password) {
       var deferred = $q.defer();
       console.log('start registration');

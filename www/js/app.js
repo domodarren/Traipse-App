@@ -61,7 +61,6 @@ angular.module('traipse', ['ionic', 'traipse.services', 'uiGmapgoogle-maps', 'ui
 
     mixpanel.track("app started");
 
-    // Hide the accessory bar by default (remove this to show the accessory bar above the keyboard
     // for form inputs)
     if (window.cordova && window.cordova.plugins.Keyboard) {
       cordova.plugins.Keyboard.hideKeyboardAccessoryBar(true);
@@ -86,9 +85,11 @@ angular.module('traipse', ['ionic', 'traipse.services', 'uiGmapgoogle-maps', 'ui
 })
 
 .value('Constants', {
-  // serverUrl: 'http://localhost:3000/'
-  serverUrl: 'https://traipseweb.herokuapp.com/'
-  // serverUrl: 'https://traipse-rails-test.herokuapp.com/'
+  // serverUrl: 'http://localhost:3000/',
+  // serverUrl: 'https://traipseweb.herokuapp.com/',
+  serverUrl: 'http://traipse.thirdwindow.co.uk:3000/',
+  // serverUrl: 'https://traipse-rails-test.herokuapp.com/',
+  googleWebClientId: '706265412352-dt11700fp8q4rj1oh2ta8mknvusaalcv.apps.googleusercontent.com'
 })
 
 .filter('id', function(){
@@ -125,7 +126,7 @@ angular.module('traipse', ['ionic', 'traipse.services', 'uiGmapgoogle-maps', 'ui
 
   uiGmapGoogleMapApiProvider.configure({
     key: 'AIzaSyD2RXPsOgjrrk4eUCoh00fJKeQ2d7oz-8s',
-    v: '3.20'
+    v: '3'
   });
 
   // Ionic uses AngularUI Router which uses the concept of states

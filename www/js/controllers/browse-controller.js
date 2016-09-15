@@ -18,7 +18,7 @@ app.controller('BrowseCtrl', function(
   $scope.typeOptions = {
     ignoreHidden: true,
     maxZoom: 20,
-    imagePath: 'https://cdn.rawgit.com/mahnunchik/markerclustererplus/master/images/m'
+    imagePath: 'img/markers/m'
   };
   $scope.markerControlsTours = {};
   $scope.markerControlsLocations = {};
@@ -29,29 +29,14 @@ app.controller('BrowseCtrl', function(
 
   mixpanel.track("browse view opened");
 
+  // always start on the map
+  $scope.$storage.showMap = true;
+
   //needed for using underscore.js in the view logic
   $scope._ = _;
 
   $scope.tourDataReady = false;
 
-  $scope.showMyLocation = false;
-
-  var updateMyLocation = function(){
-    $scope.myCoords = {
-      latitude: $scope.$storage.currentLat,
-      longitude: $scope.$storage.currentLng
-    };
-
-    $scope.showMyLocation = true;
-  }
-
-  $scope.myLocationOptions = {
-    icon: {
-      url: 'img/circle.png'
-    }
-  };
-
-  // --------------------------------------------------------------------------
   // var filterStartLocations = function(){
   //   angular.forEach($scope.tours, function(value, key) {
   //     if (value.start){
@@ -100,7 +85,8 @@ app.controller('BrowseCtrl', function(
     }
     $ionicLoading.hide();
     $rootScope.mapLoaded = true;
-    updateMyLocation();
+
+    //$scope.addGeoMarker();
   };
 
   $scope.toggleToursOnly = function(){
@@ -191,20 +177,42 @@ app.controller('BrowseCtrl', function(
     }
     else if ($scope.$storage.displayFilters.toursOnly) {
       $scope.markerControlsTours.clean();
-
     }
+    //$scope.addGeoMarker();
   };
 
   // --------------------------------------------------------------------------
 
-  $scope.refreshMap = function() {
+  $scope.addGeoMarker = function() {
+      function startGeoMarker() {
+        var realMap = $scope.map.control.getGMap();
+        $scope.myGeoMarker = null;
+        $scope.myGeoMarker = new GeolocationMarker(realMap);
+        $scope.myGeoMarker.setCircleOptions({
+          visible:false
+        });
+      }
+
+      // load the current-position geomarker library - needs to be done here because it'll break
+      // if gmaps JS isn't loaded...
+      if(typeof GeolocationMarker != 'function' && typeof GeolocationMarker != 'object') {
+        var script = document.createElement('script');
+        script.src = 'lib/geolocation-marker.js';
+        script.type = 'text/javascript';
+        script.onload = startGeoMarker;
+        document.getElementsByTagName('head')[0].appendChild(script);
+      } else {
+        startGeoMarker();
+      }
+  };
+
+  $scope.refreshMap = function(cb) {
     $ionicLoading.show({
       template: 'Loading location data...',
       duration: 5000
     });
 
     $ionicPlatform.ready(function(){
-      // get the user's current location and set it as the center
       navigator.geolocation.getCurrentPosition(
         function(position) {
           $scope.$storage.currentLat = position.coords.latitude;
@@ -212,6 +220,8 @@ app.controller('BrowseCtrl', function(
 
           $scope.map.center.latitude = position.coords.latitude;
           $scope.map.center.longitude = position.coords.longitude;
+
+          //$scope.addGeoMarker();
 
           mixpanel.track("map / coords refreshed", {lat: position.coords.latitude, long: position.coords.longitude});
 
@@ -226,7 +236,11 @@ app.controller('BrowseCtrl', function(
               $scope.showAlert('No new tours', 'Unable to load new tours, please try again later and check your connection :(');
               updateBrowseData();
 
-            });
+          });
+            
+          if(typeof cb == 'function') {
+            cb();
+          }
         },
         function(e) {
           $scope.showAlert('GPS Error', 'We cannot show you nearby Traipses because your location feature is not turned on. ' + "Error: " + e.code + " " + e.message);
@@ -243,9 +257,23 @@ app.controller('BrowseCtrl', function(
 
   $timeout(function(){
     if (!$rootScope.mapLoaded) {
-      $scope.refreshMap();
-    }
-    else {
+      $scope.refreshMap(function() {
+        // add map event callback functions
+        $scope.map.control.getGMap().addListener('center_changed', function() {
+          var map = $scope.map.control.getGMap();
+          var pos = map.getCenter();
+          $scope.$storage.currentLat = pos.lat();
+          $scope.$storage.currentLng = pos.lng();
+          console.log("new map center: "+pos.toString());
+        });
+        $scope.map.control.getGMap().addListener('zoom_changed', function() {
+          var map = $scope.map.control.getGMap();
+          var zoom = map.getZoom();
+          $scope.$storage.currentZoom = zoom;
+          console.log("new map zoom: "+zoom);
+        });
+      });
+    } else {
       updateBrowseData();
 
       if ($scope.$storage.currentLat){
@@ -253,6 +281,13 @@ app.controller('BrowseCtrl', function(
         $scope.map.center.longitude = $scope.$storage.currentLng;
       }
     }
+
+    $ionicPlatform.ready(function(){
+      $timeout(function() {
+        $scope.addGeoMarker();
+      }, 1000);
+    });
+
   }, 500);
 
   // --------------------------------------------------------------------------
@@ -265,6 +300,10 @@ app.controller('BrowseCtrl', function(
     else {
       $scope.$storage.showMap = true;
       mixpanel.track("browse switched to map view");
+      $timeout(function() {
+        $scope.map.control.refresh();
+        console.log("called map refresh");
+      }, 100);
     }
   };
 
@@ -451,7 +490,12 @@ app.controller('BrowseCtrl', function(
     $scope.locationModal.remove();
   });
 
-
+  // refresh map on view enter
+  $scope.$on('$ionicView.enter', function(){
+    if(typeof $scope.map.control.refresh == 'function') {
+        $scope.map.control.refresh();
+    }
+  });
 });
 
 }());
