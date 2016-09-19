@@ -324,6 +324,10 @@ app.controller('AccountCtrl', function(
         delete $scope.$storage.redirectTour;
         delete $scope.$storage.redirectLocation;
       });
+
+    // disconnect OAuth too
+    window.plugins.googleplus.disconnect();
+    facebookConnectPlugin.logout();
   };
   $scope.logout = function() {
     // check to see if there is any unsent data

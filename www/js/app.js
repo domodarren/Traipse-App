@@ -87,7 +87,7 @@ angular.module('traipse', ['ionic', 'traipse.services', 'uiGmapgoogle-maps', 'ui
 .value('Constants', {
   // serverUrl: 'http://localhost:3000/',
   // serverUrl: 'https://traipseweb.herokuapp.com/',
-  serverUrl: 'http://traipse.thirdwindow.co.uk:3000/',
+  serverUrl: 'https://traipse.thirdwindow.co.uk:3001/',
   // serverUrl: 'https://traipse-rails-test.herokuapp.com/',
   googleWebClientId: '706265412352-dt11700fp8q4rj1oh2ta8mknvusaalcv.apps.googleusercontent.com'
 })

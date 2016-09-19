@@ -432,16 +432,103 @@ angular.module('traipse.services', [])
     },
     googleLogin: function(user_data) {
       var deferred = $q.defer();
-      console.log('got G+ login req:');
-      console.log(user_data);
-      deferred.reject('stub');
+      console.log('start GOOGLE login');
+
+      //get the idToken param out of user_data
+      var post_data = {
+        id_token: user_data.idToken,
+        email: user_data.email,
+        platform: (device && device.platform) ? device.platform : 'web'
+      };
+
+      console.log('-->going to send:');
+      console.log(post_data);
+
+      $http.post(Constants.serverUrl + 'api/users/google_id_token', post_data).
+        success(function(data, status, headers, config) {
+          console.log('received server data:');
+          console.log(data);
+          console.log('STATUS: '+status);
+          $localStorage.accountData = {
+            email: user_data.email,
+            authToken: data.user_token
+          };
+          identifyOnMixpanel();
+          mixpanel.track("logged in");
+
+          console.log('logged in');
+          deferred.resolve($localStorage.accountData);
+        }).
+        error(function(data, status, headers, config) {
+          var errorMessage = {
+            title: 'Error',
+            msg: 'Something went wrong. Please try again.'
+          };
+
+          // offline
+          if (status == 0) {
+            errorMessage.title = 'No connection';
+            errorMessage.msg = 'Sorry! Could not connect to the login server, please try again later';
+          }
+          // unauthorized
+          else if (status == 401) {
+            errorMessage.title = 'Incorrect';
+            errorMessage.msg = 'Incorrect email / password combination';
+          }
+
+          console.log('error logging in');
+          deferred.reject(errorMessage);
+        });
+      
       return deferred.promise;
     },
     facebookLogin: function(user_data) {
       var deferred = $q.defer();
-      console.log('got FB login req:');
-      console.log(user_data);
-      deferred.reject('stub');
+      console.log('start FACEBOOK login');
+      
+      //get the access_token param out of user_data
+      var post_data = {
+        access_token: user_data.authResponse.accessToken,
+        email: user_data.email,
+        platform: (device && device.platform) ? device.platform : 'web'
+      };
+
+      $http.post(Constants.serverUrl + 'api/users/facebook_access_token', post_data).
+        success(function(data, status, headers, config) {
+          console.log('received server data:');
+          console.log(data);
+          console.log('STATUS: '+status);
+          $localStorage.accountData = {
+            email: user_data.email,
+            authToken: data.user_token
+          };
+          identifyOnMixpanel();
+          mixpanel.track("logged in");
+
+          console.log('logged in');
+          deferred.resolve($localStorage.accountData);
+        }).
+        error(function(data, status, headers, config) {
+          var errorMessage = {
+            title: 'Error',
+            msg: 'Something went wrong. Please try again.'
+          };
+
+          // offline
+          if (status == 0) {
+            errorMessage.title = 'No connection';
+            errorMessage.msg = 'Sorry! Could not connect to the login server, please try again later';
+          }
+          // unauthorized
+          else if (status == 401) {
+            errorMessage.title = 'Incorrect';
+            errorMessage.msg = 'Incorrect email / password combination';
+          }
+
+          console.log('error logging in');
+          deferred.reject(errorMessage);
+        });
+      
       return deferred.promise;
     },
     register: function(name, email, password) {
