@@ -59,10 +59,15 @@ app.controller('LocationCtrl', function(
   $scope.openMapApp = function() {
     var geoUrl;
     var mapLoc;
-    //TODO: replace with check for Google Maps, and use appropriate comgooglemaps-x-callback:// URL
-    //on iOS and a google.navigation Intent URL on Android
     if ($ionicPlatform.is('android')) {
-      geoUrl = 'google.navigation:q=' + $scope.location.lat.toString() + ',' + $scope.location.lng.toString() + '&mode=w';
+      // this one goes straight into navigation - not actually what we want
+      //geoUrl = 'google.navigation:q=' + $scope.location.lat.toString() + ',' + $scope.location.lng.toString() + '&mode=w';
+      //geoUrl = 'geo:0,0?daddr=' + $scope.location.lat.toString() + ',' + $scope.location.lng.toString() + '&dirflg=w';
+
+      // this will be opened by Google Maps if it's installed, otherwise the user will
+      // get a web-based Maps nav view. 
+      geoUrl = 'https://www.google.com/maps/dir/My+Location/' + $scope.location.lat.toString() + ',' + $scope.location.lng.toString() + '/data=!4m2!4m1!3e2';
+      // /data=!4m2!4m1!3e2 == walking
       mapLoc = '_system';
       console.log('navigate using: '+geoUrl);
       $window.open(geoUrl, mapLoc);
