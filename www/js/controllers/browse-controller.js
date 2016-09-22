@@ -264,13 +264,13 @@ app.controller('BrowseCtrl', function(
           var pos = map.getCenter();
           $scope.$storage.currentLat = pos.lat();
           $scope.$storage.currentLng = pos.lng();
-          console.log("new map center: "+pos.toString());
+          //console.log("new map center: "+pos.toString());
         });
         $scope.map.control.getGMap().addListener('zoom_changed', function() {
           var map = $scope.map.control.getGMap();
           var zoom = map.getZoom();
           $scope.$storage.currentZoom = zoom;
-          console.log("new map zoom: "+zoom);
+          //console.log("new map zoom: "+zoom);
         });
       });
     } else {

@@ -75,19 +75,53 @@ app.controller('TourDetailCtrl', function(
         })
       });
     }
-    // go to user's current map position - always starting from Staunton doesn't make much sense
-    navigator.geolocation.getCurrentPosition(
-      function(position) {
-        console.log("moving tour map to current pos");
-        $scope.map.center.latitude = position.coords.latitude;
-        $scope.map.center.longitude = position.coords.longitude;
-      },
-      function(e) {
-      }
-    );
+    // if on a new tour go to user's current map position and store it for 
+    // later use
+    if($scope.$storage.currentTourId != $scope.tour.id) {
+      navigator.geolocation.getCurrentPosition(
+        function(position) {
+          //console.log("moving tour map to current pos");
+          $scope.map.center.latitude = position.coords.latitude;
+          $scope.map.center.longitude = position.coords.longitude;
+
+          console.log($scope.map);
+
+          // save current map position and tour ID
+          var map = $scope.map.control.getGMap();
+          var pos = map.getCenter();
+          $scope.$storage.currentLat = pos.lat();
+          $scope.$storage.currentLng = pos.lng();
+          $scope.$storage.currentZoom = map.getZoom();
+          $scope.$storage.currentTourId = $scope.tour.id;
+        },
+        function(e) {
+        }
+      );
+    } else {
+      // restore previous map position
+      $scope.map.center.latitude = $scope.$storage.currentLat;
+      $scope.map.center.longitude = $scope.$storage.currentLng;
+      $scope.map.zoom = $scope.$storage.currentZoom;
+    }
+
     // add the current position marker
     $scope.addGeoMarker();
-  }, 300);
+
+    // add map movement listeners
+    $scope.map.control.getGMap().addListener('center_changed', function() {
+      var map = $scope.map.control.getGMap();
+      var pos = map.getCenter();
+      $scope.$storage.currentLat = pos.lat();
+      $scope.$storage.currentLng = pos.lng();
+      //console.log("new TOUR map center: "+pos.toString());
+    });
+    $scope.map.control.getGMap().addListener('zoom_changed', function() {
+      var map = $scope.map.control.getGMap();
+      var zoom = map.getZoom();
+      $scope.$storage.currentZoom = zoom;
+      //console.log("new TOUR map zoom: "+zoom);
+    });
+  }, 500);
 
   $scope.addGeoMarker = function() {
       function startGeoMarker() {
