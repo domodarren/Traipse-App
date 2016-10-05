@@ -14,7 +14,7 @@ app.controller('TourDetailCtrl', function(
   // map defaults
   $scope.map = { 
     center: { latitude: 38.156981, longitude: -79.056817 }, 
-    zoom: 14,
+    zoom: 15,
     control: {}
   };
 
@@ -75,28 +75,24 @@ app.controller('TourDetailCtrl', function(
         })
       });
     }
-    // if on a new tour go to user's current map position and store it for 
-    // later use
+    // if on a new tour, start from lat/lng of first stop and store it for later use
     if($scope.$storage.currentTourId != $scope.tour.id) {
-      navigator.geolocation.getCurrentPosition(
-        function(position) {
-          //console.log("moving tour map to current pos");
-          $scope.map.center.latitude = position.coords.latitude;
-          $scope.map.center.longitude = position.coords.longitude;
+      // check and make sure there's really a location...otherwise don't move the map
+      if(typeof $scope.locations[0] != 'undefined') { 
+        var loc = $scope.locations[0];
+        $scope.map.center.latitude = loc.lat;
+        $scope.map.center.longitude = loc.lng;
+      } else {
+        console.log('NO locations found for tour! '+$scope.tour.id);
+      }
 
-          console.log($scope.map);
-
-          // save current map position and tour ID
-          var map = $scope.map.control.getGMap();
-          var pos = map.getCenter();
-          $scope.$storage.currentLat = pos.lat();
-          $scope.$storage.currentLng = pos.lng();
-          $scope.$storage.currentZoom = map.getZoom();
-          $scope.$storage.currentTourId = $scope.tour.id;
-        },
-        function(e) {
-        }
-      );
+      // save current map position and tour ID
+      var map = $scope.map.control.getGMap();
+      var pos = map.getCenter();
+      $scope.$storage.currentLat = pos.lat();
+      $scope.$storage.currentLng = pos.lng();
+      $scope.$storage.currentZoom = map.getZoom();
+      $scope.$storage.currentTourId = $scope.tour.id;
     } else {
       // restore previous map position
       $scope.map.center.latitude = $scope.$storage.currentLat;
