@@ -26,6 +26,7 @@ angular.module('traipse.services', [])
       success(function(data, status, headers, config) {
         console.log('received traipse data');
         $localStorage.traipseData = data.traipseData;
+        $localStorage.locationIdMap = {};
 
         angular.forEach($localStorage.traipseData.locations, function(value, key) {
           $localStorage.traipseData.locations[key].coords = { 
@@ -44,6 +45,9 @@ angular.module('traipse.services', [])
             console.log('cached image: ' + value.completed_image);
             $localStorage.traipseData.locations[key].completedImageCached = true;
           }
+
+          // also create a locations map based on ID
+          $localStorage.locationIdMap[value.id] = $localStorage.traipseData.locations[key];
         });
 
         angular.forEach($localStorage.traipseData.tours, function(value, key) {

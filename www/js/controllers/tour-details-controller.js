@@ -5,7 +5,7 @@
 app.controller('TourDetailCtrl', function(
   $scope, $state, $stateParams, $http, $localStorage, $timeout, 
   $ionicHistory, $ionicModal, $ionicPopup,
-  TraipseData, MyData, AccountData, idFilter, idsFilter, uiGmapGoogleMapApi) {
+  TraipseData, MyData, AccountData, idFilter, idsFilter, uiGmapGoogleMapApi, orderedLocationsFilter) {
 
   $scope.goBack = function() {
     $ionicHistory.goBack();
@@ -56,7 +56,8 @@ app.controller('TourDetailCtrl', function(
   $scope.tourBonus = idFilter($scope.$storage.traipseData.challenges, $scope.tour.challenge);
 
   if ($scope.tour.locations) {
-    $scope.locations = idsFilter($scope.$storage.traipseData.locations, $scope.tour.locations);
+    $scope.locations = orderedLocationsFilter($scope.tour.locations, $localStorage);
+    console.log($scope.locations);
   }
   else {
     $scope.locations = {};

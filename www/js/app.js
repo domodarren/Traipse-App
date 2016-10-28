@@ -115,6 +115,18 @@ angular.module('traipse', ['ionic', 'traipse.services', 'uiGmapgoogle-maps', 'ui
   };
 })
 
+.filter('orderedLocations', function(){
+  return function(ids,storage) {
+    var out = [];
+    for(var i=0; i < ids.length; i++) {
+      if(storage.locationIdMap[ids[i]]) {
+        out.push(storage.locationIdMap[ids[i]]);
+      }
+    }
+    return out;
+  };
+})
+
 .filter('externalLinks', function() {
   return function(text) {
     return String(text).replace(/href=/gm, "class=\"ex-link\" href=");

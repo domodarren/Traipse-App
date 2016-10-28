@@ -5,7 +5,7 @@
 app.controller('BrowseCtrl', function(
   $scope, $rootScope, $state, $timeout, $localStorage,
   $ionicModal, $ionicLoading, $ionicPlatform,
-  TraipseData, MyData, idFilter, idsFilter, uiGmapGoogleMapApi) {
+  TraipseData, MyData, idFilter, idsFilter, uiGmapGoogleMapApi, orderedLocationsFilter) {
 
   // map defaults
   $scope.map = { 
@@ -26,6 +26,7 @@ app.controller('BrowseCtrl', function(
   $scope.startLocations = [];
   $scope.locations = [];
   $scope.tourStarts = [];
+  $scope.activeTourIds = [];
 
   mixpanel.track("browse view opened");
 
@@ -36,6 +37,9 @@ app.controller('BrowseCtrl', function(
   $scope._ = _;
 
   $scope.tourDataReady = false;
+
+  $scope.introModalUp = false;
+  $scope.isLoading = false;
 
   // var filterStartLocations = function(){
   //   angular.forEach($scope.tours, function(value, key) {
@@ -69,9 +73,37 @@ app.controller('BrowseCtrl', function(
     });
   };
 
+  var filterActiveTours = function(tours) {
+    $scope.activeTourIds = [];
+    var tours_out = [];
+    for(var i = 0; i<tours.length; i++) {
+      if(tours[i].active === true) {
+        // keep it for output
+        tours_out.push(tours[i]);
+        $scope.activeTourIds.push(tours[i].id);
+      }
+    }
+
+    return tours_out;
+  };
+
+  var filterLocationsByActiveTours = function(locations) {
+    var locations_out = [];
+    for(var i = 0; i<locations.length; i++) {
+      // this checks to see if any of the tours this location is part of 
+      // are actually active
+      if(_.intersection($scope.activeTourIds, locations[i].tours).length > 0) {
+        locations_out.push(locations[i]);
+      }
+    }
+
+    return locations_out;
+  };
+
   var updateBrowseData = function(){
     $scope.tourDataReady = false;
-    $scope.tours = TraipseData.all().tours;
+    $scope.tours = filterActiveTours(TraipseData.all().tours);
+    //$scope.locations = filterLocationsByActiveTours(TraipseData.all().locations);
     $scope.locations = TraipseData.all().locations;
     $scope.areas = TraipseData.all().areas;
 
@@ -83,9 +115,7 @@ app.controller('BrowseCtrl', function(
       getTourStartCoordinates();
       setAreasToDefaultTrue();
     }
-    $ionicLoading.hide();
     $rootScope.mapLoaded = true;
-
     //$scope.addGeoMarker();
   };
 
@@ -207,85 +237,97 @@ app.controller('BrowseCtrl', function(
   };
 
   $scope.refreshMap = function(cb) {
-    if(cordova && cordova.platformId == 'android') {
-      // explicitly check permissions first on Android
-      console.log('doing android permissions checks...');
-      var permissions = cordova.plugins.permissions;
-      permissions.hasPermission(permissions.ACCESS_FINE_LOCATION, function(status) {
-        console.log('perm status:');
-        console.log(status);
-        if(status.hasPermission) {
-          doRefresh();
-        } else {
-          console.log('-->requesting location permissions!');
-          permissions.requestPermission(permissions.ACCESS_FINE_LOCATION,
-          function(status) {
-            console.log('perm status:');
-            console.log(status);
-            if(!status.hasPermission) {
-              $ionicLoading.hide();
-              $scope.showAlert('GPS Error', 'We cannot show you nearby Traipses because Traipse doesn\'t have permission. Please refresh the map and allow the location permission.');
-            } else {
-              doRefresh();
-            }
-          }, null);
-        }
-      }, null);
-    } else {
+    $ionicPlatform.ready(function(){
+      if(typeof cordova == 'object' && cordova.platformId == 'android') {
+        // explicitly check permissions first on Android
+        //function doCheck() {
+        console.log('doing android permissions checks...');
+        var permissions = cordova.plugins.permissions;
+        permissions.hasPermission(permissions.ACCESS_FINE_LOCATION, function(status) {
+          if(status.hasPermission) {
+            doRefresh();
+          } else {
+            permissions.requestPermission(permissions.ACCESS_FINE_LOCATION,
+            function(status) {
+              if(!status.hasPermission) {
+                $ionicLoading.hide();
+                $scope.isLoading = false;
+                $scope.showAlert('GPS Error', 'We cannot show you nearby Traipses because Traipse doesn\'t have permission. Please refresh the map and allow the location permission.');
+              } else {
+                permissions.requestPermission(permissions.ACCESS_COARSE_LOCATION,
+                function(status) {
+                  if(!status.hasPermission) {
+                    $ionicLoading.hide();
+                    $scope.isLoading = false;
+                    $scope.showAlert('GPS Error', 'We cannot show you nearby Traipses because Traipse doesn\'t have permission. Please refresh the map and allow the location permission.');
+                  } else {
+                    doRefresh();
+                  }
+                }, null);
+              }
+            }, null);
+          }
+        }, null);
+        //}
+      } else {
         doRefresh();
-    }
+      }
+    }); // end of ionic platform ready
 
     function doRefresh() {
-      $ionicLoading.show({
-        template: 'Loading location data...',
-        duration: 5000
-      });
+      $scope.isLoading = true;
+      if(!$scope.introModalUp) {
+        $ionicLoading.show({
+          template: 'Loading location data...',
+        });
+      }
   
       console.log('CALLED refresh map!');
-  
-      $ionicPlatform.ready(function(){
-        console.log('--->in ionicPlatform.ready!');
-        navigator.geolocation.getCurrentPosition(
-          function(position) {
-            $scope.$storage.currentLat = position.coords.latitude;
-            $scope.$storage.currentLng = position.coords.longitude;
-  
-            $scope.map.center.latitude = position.coords.latitude;
-            $scope.map.center.longitude = position.coords.longitude;
-  
-            //$scope.addGeoMarker();
-  
-            mixpanel.track("map / coords refreshed", {lat: position.coords.latitude, long: position.coords.longitude});
-  
-            // hit server
-            TraipseData.refresh(position.coords.latitude, position.coords.longitude).then(
-              function(result) {
-                console.log('--->in TraipseData.refresh CB!');
-                // console.log('res', result);
-                updateBrowseData();
-  
-              }, function(err) {
-                console.log('err', err);
-                $scope.showAlert('No new tours', 'Unable to load new tours, please try again later and check your connection');
-                updateBrowseData();
-  
-            });
-              
-            if(typeof cb == 'function') {
-              cb();
-            }
-          },
-          function(e) {
-            $scope.showAlert('GPS Error', 'We cannot show you nearby Traipses because your location feature is not working. Please kill and re-start the app. ' + "Error: " + e.message);
-            updateBrowseData();
-  
-            $ionicLoading.hide();
-            $rootScope.mapLoaded = true;
-          },
-          {enableHighAccuracy: true, timeout: 10000} //geoloc options
-        );
-      }); // end of ionic platform ready
-    };
+      navigator.geolocation.getCurrentPosition(
+        function(position) {
+          $scope.$storage.currentLat = position.coords.latitude;
+          $scope.$storage.currentLng = position.coords.longitude;
+ 
+          $scope.map.center.latitude = position.coords.latitude;
+          $scope.map.center.longitude = position.coords.longitude;
+
+          //$scope.addGeoMarker();
+
+          mixpanel.track("map / coords refreshed", {lat: position.coords.latitude, long: position.coords.longitude});
+
+          // hit server
+          TraipseData.refresh(position.coords.latitude, position.coords.longitude).then(
+            function(result) {
+              $ionicLoading.hide();
+              $scope.isLoading = false;
+              console.log('--->in TraipseData.refresh CB!');
+              // console.log('res', result);
+              updateBrowseData();
+            }, function(err) {
+              console.log('err', err);
+              $ionicLoading.hide();
+              $scope.isLoading = false;
+              $scope.showAlert('No new tours', 'Unable to load new tours, please try again later and check your connection');
+              updateBrowseData();
+
+          });
+            
+          if(typeof cb == 'function') {
+            cb();
+          }
+        },
+        function(e) {
+          $ionicLoading.hide();
+          $scope.isLoading = false;
+          $scope.showAlert('GPS Error', 'We cannot show you nearby Traipses because your location feature is not working. Please kill and re-start the app. ' + "Error: " + e.message);
+
+          updateBrowseData();
+          $rootScope.mapLoaded = true;
+        },
+        {enableHighAccuracy: true, timeout: 10000} //geoloc options
+      );
+    }
+
   };
 
   // --------------------------------------------------------------------------
@@ -359,7 +401,8 @@ app.controller('BrowseCtrl', function(
     mixpanel.track("browse tour modal opened", {tour: tour});
 
     if (tour.locations) {
-      $scope.modalLocations = idsFilter($scope.locations, tour.locations);
+      $scope.modalLocations = orderedLocationsFilter(tour.locations, $localStorage);
+      console.log($scope.modalLocations);
     }
 
     $scope.tourModal.show();
@@ -490,11 +533,18 @@ app.controller('BrowseCtrl', function(
       $scope.$storage.firstTimeBrowse = false;
       mixpanel.track("browse intro shown");
       $scope.introModal.show();
+      $scope.introModalUp = true;
     }
   });
 
   $scope.closeIntro = function() {
     $scope.introModal.hide();
+    $scope.introModalUp = false;
+    if($scope.isLoading) {
+      $ionicLoading.show({
+        template: 'Loading location data...',
+      });
+    }
   };
 
   // --------------------------------------------------------------------------

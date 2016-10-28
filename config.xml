@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<widget android-versionCode="105028" id="co.traipse.app" version="1.5.2" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+<widget android-versionCode="105038" id="co.traipse.app" version="1.5.3" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
     <name>Traipse</name>
     <description>
         Explore the area through fun guided tours.
@@ -103,6 +103,6 @@
         <variable name="REVERSED_CLIENT_ID" value="com.googleusercontent.apps.706265412352-0q438sem4rfvjl097do99ma6d4au7c9b" />
     </plugin>
     <plugin name="cordova-plugin-network-information" spec="~1.3.0" />
-    <plugin name="cordova-plugin-android-permissions" spec="~0.10.0" />
     <plugin name="cordova-plugin-geolocation" spec="~2.4.0" />
+    <plugin name="cordova-plugin-android-permissions" spec="~0.10.0" />
 </widget>

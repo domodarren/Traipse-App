@@ -8,7 +8,7 @@ app.controller('AccountCtrl', function(
   AccountData, MyData, Constants) {
 
   $scope.loginData = {};
-  $scope.loginView = true;
+  $scope.loginView = false;
 
   mixpanel.track("account view opened");
 
