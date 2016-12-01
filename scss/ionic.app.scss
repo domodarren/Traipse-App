@@ -27,6 +27,10 @@ $ionicons-font-path: "../lib/ionic/fonts" !default;
 
 @import "browse-location";
 
+// green overlay for ion-locked
+.green-icon {
+	color: #00CD00
+}
 
 // Buttons
 .button-bar {
