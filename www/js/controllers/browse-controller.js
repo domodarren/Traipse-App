@@ -87,6 +87,20 @@ app.controller('BrowseCtrl', function(
     return tours_out;
   };
 
+  var sortTours = function(tours) {
+    tours.sort(function(t1,t2) {
+        // sort undefineds to end
+        if(typeof t1.area == "undefined" && typeof t2.area == "undefined") return 0;
+        if(typeof t1.area == "undefined") return 1;
+        if(typeof t2.area == "undefined") return -1;
+        // normal numeric sorts
+        if(t1.area < t2.area) return -1;
+        if(t1.area > t2.area) return 1;
+        return 0;
+    });
+    return tours;
+  };
+
   var filterLocationsByActiveTours = function(locations) {
     var locations_out = [];
     for(var i = 0; i<locations.length; i++) {
@@ -102,7 +116,7 @@ app.controller('BrowseCtrl', function(
 
   var updateBrowseData = function(){
     $scope.tourDataReady = false;
-    $scope.tours = filterActiveTours(TraipseData.all().tours);
+    $scope.tours = sortTours(filterActiveTours(TraipseData.all().tours));
     //$scope.locations = filterLocationsByActiveTours(TraipseData.all().locations);
     $scope.locations = TraipseData.all().locations;
     $scope.areas = TraipseData.all().areas;
@@ -136,6 +150,13 @@ app.controller('BrowseCtrl', function(
       $scope.$storage.displayFilters.toursOnly = true;
     }
   };
+
+  $scope.shouldShowTour = function(area) {
+    var value = ($scope.$storage.displayFilters[area]!==false);
+    console.log('area '+area+': '+$scope.$storage.displayFilters[area]+'; will return '+value);
+    return value;
+  };
+
   // --------------------------------------------------------------------------
   $scope.markerOptions = function(marker){
     var options = {};
