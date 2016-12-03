@@ -18,6 +18,10 @@ app.controller('LocationCtrl', function(
   // get location data with given ID
 
   $scope.location = idFilter($scope.$storage.traipseData.locations, $stateParams.locationId);
+
+  console.log('in location, got locationId '+$stateParams.locationId+', tourId '+$stateParams.tourId);
+
+  console.log($scope.location);
   
   // get location's challenges
   if ($scope.location.challenges) {
@@ -121,15 +125,38 @@ app.controller('LocationCtrl', function(
   // share via Twitter
   $scope.shareTwitter = function() {
     var shareMessage = "I just completed a Traipse challenge at " + $scope.location.name + "! @TraipseApp";
-    if ($scope.location.twitter) {
-      shareMessage = shareMessage + " " + $scope.location.name;
+    if (typeof $scope.location.twitter == 'string' && $scope.location.twitter.length > 0) {
+      shareMessage = shareMessage + " " + $scope.location.twitter;
 
       // track if traipse challenge has been shared via twitter
       mixpanel.track("twitter share", {
         location: $scope.location.name
       });
     }
+
+    //see if there's also a twitter thing on the tour
+    if($stateParams.tourId != -1 && $stateParams.tourId) {
+        var tour = idFilter($scope.$storage.traipseData.tours, $stateParams.tourId);
+        console.log(tour);
+        if(typeof tour.twitter == 'string' && tour.twitter.length > 0) {
+          shareMessage = shareMessage + " " + tour.twitter;
+        }
+    }
+
     var shareLink = "http://traipse.co";
+
+    //hack for in-browser testing
+    if(!window.plugins) {
+      window.plugins = {};
+    }
+    if(!window.plugins.socialsharing) {
+      window.plugins.socialsharing = {
+        shareViaTwitter: function(shareMessage, img, shareLink) {
+          console.log('got share request! message: '+shareMessage+', link: '+shareLink);
+        }
+      };
+    }
+
     window.plugins.socialsharing.shareViaTwitter(shareMessage, null /* img */, shareLink);
   };
 

@@ -153,7 +153,6 @@ app.controller('BrowseCtrl', function(
 
   $scope.shouldShowTour = function(area) {
     var value = ($scope.$storage.displayFilters[area]!==false);
-    console.log('area '+area+': '+$scope.$storage.displayFilters[area]+'; will return '+value);
     return value;
   };
 
@@ -423,7 +422,7 @@ app.controller('BrowseCtrl', function(
 
     if (tour.locations) {
       $scope.modalLocations = orderedLocationsFilter(tour.locations, $localStorage);
-      console.log($scope.modalLocations);
+      //console.log($scope.modalLocations);
     }
 
     $scope.tourModal.show();
@@ -464,7 +463,7 @@ app.controller('BrowseCtrl', function(
   };
 
   $scope.onTourMarkerClick = function(tourIds) {
-    console.log(tourIds);
+    //console.log(tourIds);
 
     if(tourIds.length > 1){
       // show tour select option

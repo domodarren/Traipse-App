@@ -57,7 +57,7 @@ app.controller('TourDetailCtrl', function(
 
   if ($scope.tour.locations) {
     $scope.locations = orderedLocationsFilter($scope.tour.locations, $localStorage);
-    console.log($scope.locations);
+    //console.log($scope.locations);
   }
   else {
     $scope.locations = {};
@@ -253,12 +253,12 @@ app.controller('TourDetailCtrl', function(
   };
 
   $scope.goToLocation = function(location) {
-    $state.go('location', {locationId: location.id});
+    $state.go('location', {locationId: location.id, tourId: $stateParams.tourId});
     mixpanel.track("tour details view -> location view", {tour: $scope.tour, location: location});
   };
 
   $scope.goToMarkerLocation = function(instance, event, data) {
-    $state.go('location', {locationId: data.id});
+    $state.go('location', {locationId: data.id, tourId: $stateParams.tourId});
     mixpanel.track("tour details view -> location view via marker", {tour: $scope.tour, location: data});
   };
 
