@@ -585,6 +585,36 @@ app.controller('BrowseCtrl', function(
     $scope.filterModal.hide();
   };
 
+  // terms/privacy modals
+  $ionicModal.fromTemplateUrl('templates/modal-terms.html', {
+    scope: $scope,
+    animation: 'slide-in-up'
+  }).then(function(modal) {
+    $scope.termsModal = modal;
+  });
+
+  $scope.openTermsModal = function() {
+    $scope.termsModal.show();
+    mixpanel.track("terms viewed");
+  };
+  $scope.closeTermsModal = function() {
+    $scope.termsModal.hide();
+  };
+
+  $ionicModal.fromTemplateUrl('templates/modal-privacy.html', {
+    scope: $scope,
+    animation: 'slide-in-up'
+  }).then(function(modal) {
+    $scope.privacyModal = modal;
+  });
+
+  $scope.openPrivacyModal = function() {
+    $scope.privacyModal.show();
+    mixpanel.track("privacy policy viewed");
+  };
+  $scope.closePrivacyModal = function() {
+    $scope.privacyModal.hide();
+  };
   // --------------------------------------------------------------------------
 
   //Cleanup the modals when we're done with them
