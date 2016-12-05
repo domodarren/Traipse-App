@@ -17,6 +17,14 @@
       </div>
     </div>
 
+    <div class="row location-directions" ng-if="hasAvailability">
+        <div class="col">
+          <span>HOURS</span>
+          <br />
+          {{availabilityText}}
+        </div>
+    </div>
+
     <div class="row content-body">
       <div class="col col-10">
         <img src="img/location-incomplete.png" style="max-width:30px" />
@@ -26,6 +34,7 @@
       </div>
       </div>
     </div>
+
     <div class="padding">
       <div ng-repeat="challenge in challenges">
         <button class="button button-block button-positive" on-tap="openChallengeModal(challenge)" ng-show="$storage.myData.challenges.indexOf(challenge.id) == -1">
@@ -40,7 +49,6 @@
       <!-- <button ng-click="reportEmail()" class="button button-block button-outline">Report a Problem</button> -->
       <a href="mailto:darren@traipse.co?subject=Problem with {{location.name}}" class="button button-block button-outline button-positive">Report a Problem</a>
     </div>
-
 
   </ion-content>
 </ion-view>
