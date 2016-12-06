@@ -489,6 +489,8 @@ app.controller('BrowseCtrl', function(
     $scope.closeTourModal();
     $scope.modalLocation = location;
 
+    $scope.availabilityText = TraipseData.locationAvailability(location.id);
+
     $scope.locationModal.show();
 
     mixpanel.track("browse location modal opened", {location: location});
