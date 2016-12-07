@@ -13,23 +13,23 @@
 
     <ion-list ng-show="$storage.showMap == false" class="browse-list">
 
-      <div>
+      <div ng-if="!$storage.displayFilters.allLocations">
         <ion-item class="item-divider">
           Tours
         </ion-item>
-        <ion-item class="item item-text-wrap" ng-repeat="tour in tours" ng-if="shouldShowTour(tour.area)" type="item-text-wrap" on-tap="openTourModal(tour)">
+        <ion-item class="item item-text-wrap" ng-repeat="tour in tours" ng-if="shouldShowInArea(tour.area)" type="item-text-wrap" on-tap="openTourModal(tour)">
           <p>{{tour.name}}</p>
         </ion-item>
       </div>
 
-      <!-- <div ng-if="$storage.displayFilters.allLocations">
+      <div ng-if="$storage.displayFilters.allLocations">
         <ion-item class="item-divider">
           Locations
         </ion-item>
-        <ion-item class="item" ng-repeat="location in locations" type="item-text-wrap" on-tap="openLocationModal(location)">
+        <ion-item class="item" ng-repeat="location in locations" ng-if="shouldShowInArea(location.area)" type="item-text-wrap" on-tap="openLocationModal(location)">
           <h2>{{location.name}}</h2>
         </ion-item>
-      </div> -->
+      </div>
     </ion-list>
 
     <div class="map-wrapper" data-tap-disabled="true" ng-show="$storage.showMap">

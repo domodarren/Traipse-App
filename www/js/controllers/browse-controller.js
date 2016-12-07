@@ -87,18 +87,18 @@ app.controller('BrowseCtrl', function(
     return tours_out;
   };
 
-  var sortTours = function(tours) {
-    tours.sort(function(t1,t2) {
+  var sortByArea = function(array) {
+    array.sort(function(e1,e2) {
         // sort undefineds to end
-        if(typeof t1.area == "undefined" && typeof t2.area == "undefined") return 0;
-        if(typeof t1.area == "undefined") return 1;
-        if(typeof t2.area == "undefined") return -1;
+        if(typeof e1.area == "undefined" && typeof e2.area == "undefined") return 0;
+        if(typeof e1.area == "undefined") return 1;
+        if(typeof e2.area == "undefined") return -1;
         // normal numeric sorts
-        if(t1.area < t2.area) return -1;
-        if(t1.area > t2.area) return 1;
+        if(e1.area < e2.area) return -1;
+        if(e1.area > e2.area) return 1;
         return 0;
     });
-    return tours;
+    return array;
   };
 
   var filterLocationsByActiveTours = function(locations) {
@@ -116,9 +116,9 @@ app.controller('BrowseCtrl', function(
 
   var updateBrowseData = function(){
     $scope.tourDataReady = false;
-    $scope.tours = sortTours(filterActiveTours(TraipseData.all().tours));
+    $scope.tours = sortByArea(filterActiveTours(TraipseData.all().tours));
     //$scope.locations = filterLocationsByActiveTours(TraipseData.all().locations);
-    $scope.locations = TraipseData.all().locations;
+    $scope.locations = sortByArea(TraipseData.all().locations);
     $scope.areas = TraipseData.all().areas;
 
     if ($scope.locations.length == 0) {
@@ -151,7 +151,7 @@ app.controller('BrowseCtrl', function(
     }
   };
 
-  $scope.shouldShowTour = function(area) {
+  $scope.shouldShowInArea = function(area) {
     var value = ($scope.$storage.displayFilters[area]!==false);
     return value;
   };

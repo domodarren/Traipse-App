@@ -8,14 +8,14 @@
 
   <ion-content>
     <ion-list>
-      <div ng-show="$storage.showMap">
+      <div ng-show="true">
         <div class="item item-divider">
           Locations
         </div>
 
         <ion-checkbox class="item-checkbox-right item-icon-left" ng-model="$storage.displayFilters.toursOnly" ng-change="toggleToursOnly()">
           <i class="icon"><img src="img/tour-incomplete.png"></img></i>
-          <div class="filter-label">Tour Starts</div>
+          <div class="filter-label">Tours</div>
         </ion-checkbox>
 
         <ion-checkbox class="item-checkbox-right item-icon-left" ng-model="$storage.displayFilters.allLocations" ng-change="toggleAllLocations()">

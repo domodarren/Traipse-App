@@ -86,8 +86,8 @@ angular.module('traipse', ['ionic', 'traipse.services', 'uiGmapgoogle-maps', 'ui
 
 .value('Constants', {
   //serverUrl: 'http://localhost:3000/', //dev
-  //serverUrl: 'https://traipseweb.herokuapp.com/', //TODO: change to www.traipse.co once prod changeover is complete
-  serverUrl: 'https://d1279lumsi91k0.cloudfront.net/', //staging CF
+  serverUrl: 'https://traipseweb.herokuapp.com/', //TODO: change to www.traipse.co once prod changeover is complete
+  //serverUrl: 'https://d1279lumsi91k0.cloudfront.net/', //staging CF
   googleWebClientId: '706265412352-dt11700fp8q4rj1oh2ta8mknvusaalcv.apps.googleusercontent.com'
 })
 
