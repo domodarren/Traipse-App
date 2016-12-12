@@ -130,9 +130,6 @@ app.controller('BrowseCtrl', function(
     $scope.locations = sortByAlpha(TraipseData.all().locations);
     $scope.areas = sortByAlpha(TraipseData.all().areas);
 
-    console.log($scope.tours);
-    console.log($scope.locations);
-
     if ($scope.locations.length == 0) {
       $scope.showAlert('No Locations Nearby', 'Traipse is currently available only in Staunton, Virginia, but will soon be expanding to other locations. Contact us to see about bringing Traipse to your city!');
     }
