@@ -14,6 +14,14 @@ app.controller('BrowseCtrl', function(
     control: {}
   };
 
+  // test locations
+  $scope.testStartCoords = {
+    staunton: { lat: 38.156981, lng: -79.056817 },
+    suffolk: { lat: 36.731993, lng: -76.5818496 },
+    abingdon: { lat: 36.7085557, lng: -82.0037734 }
+  };
+  $scope.whichTest = null;
+
   $scope.mapOptions = { disableDefaultUI: true };
   $scope.typeOptions = {
     ignoreHidden: true,
@@ -312,7 +320,20 @@ app.controller('BrowseCtrl', function(
       }
   
       console.log('CALLED refresh map!');
-      navigator.geolocation.getCurrentPosition(
+
+      // set location-retrieval function based on test setting
+      var fn;
+      if($scope.whichTest != null) {
+        fn = function(cb1,cb2) {
+          $scope.fakeLocation(cb1,cb2);
+        }
+      } else {
+        fn = function(cb1,cb2) {
+          navigator.geolocation.getCurrentPosition(cb1,cb2);
+        }
+      }
+      console.log(fn);
+      fn(
         function(position) {
           $scope.$storage.currentLat = position.coords.latitude;
           $scope.$storage.currentLng = position.coords.longitude;
@@ -642,6 +663,19 @@ app.controller('BrowseCtrl', function(
         $scope.map.control.refresh();
     }
   });
+
+  $scope.fakeLocation = function(cb_success, cb_error) {
+    var loc = $scope.testStartCoords[$scope.whichTest];
+    var pos = {
+      coords: {
+        latitude: loc['lat'],
+        longitude: loc['lng']
+      }
+    };
+    cb_success(pos);
+  };
+
 });
 
 }());
+
