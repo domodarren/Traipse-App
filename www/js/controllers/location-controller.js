@@ -42,6 +42,7 @@ app.controller('LocationCtrl', function(
     });
   };
 
+  /*
   $timeout(function(){
     if ($scope.location.imageCached){
       var targetId = '#image-location';
@@ -56,6 +57,7 @@ app.controller('LocationCtrl', function(
       });
     }
   }, 300);
+  */
 
   // --------------------------------------------------------------------------
 
@@ -326,6 +328,7 @@ app.controller('LocationCtrl', function(
   $scope.openFinishModal = function() {
     $scope.finishModal.show();
 
+    /*
     if ($scope.location.completedImageCached){
       $timeout(function(){ // timeout to give modal time to render dom
         var targetId = '#image-completed';
@@ -340,6 +343,7 @@ app.controller('LocationCtrl', function(
         });
       },300);
     }
+      */
 
   };
   $scope.closeFinishModal = function() {

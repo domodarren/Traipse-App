@@ -1,5 +1,5 @@
 /*! imgcache.js
-   Copyright 2012-2016 Christophe BENOIT
+   Copyright 2012-2017 Christophe BENOIT
 
    Licensed under the Apache License, Version 2.0 (the "License");
    you may not use this file except in compliance with the License.
@@ -18,7 +18,7 @@
 /*global console,LocalFileSystem,device,FileTransfer,define,module*/
 
 var ImgCache = {
-        version: '1.0.0',
+        version: '1.1.0',
         // options to override before using the library (but after loading this script!)
         options: {
             debug: false,                           /* call the log method ? */
@@ -28,7 +28,10 @@ var ImgCache = {
             usePersistentCache: true,               /* false = use temporary cache storage */
             cacheClearSize: 0,                      /* size in MB that triggers cache clear on init, 0 to disable */
             headers: {},                            /* HTTP headers for the download requests -- e.g: headers: { 'Accept': 'application/jpg' } */
-            skipURIencoding: false                  /* enable if URIs are already encoded (skips call to sanitizeURI) */
+            withCredentials: false,                 /* indicates whether or not cross-site Access-Control requests should be made using credentials */
+            skipURIencoding: false,                 /* enable if URIs are already encoded (skips call to sanitizeURI) */
+            cordovaFilesystemRoot: null,            /* if specified, use one of the Cordova File plugin's app directories for storage */
+            timeout: 0                              /* timeout delay in ms for xhr request */
         },
         overridables: {
             hash: function (s) {
@@ -445,6 +448,12 @@ var ImgCache = {
         if (isOnProgressAvailable) {
             xhr.onprogress = on_progress;
         }
+
+        if (ImgCache.options.withCredentials) {
+            xhr.withCredentials = true;
+        }
+
+        xhr.timeout = ImgCache.options.timeout
         xhr.responseType = 'blob';
         for (var key in headers) {
             xhr.setRequestHeader(key, headers[key]);
@@ -473,7 +482,7 @@ var ImgCache = {
         if (!backgroundImageProperty) {
             return;
         }
-        var regexp = /\((.+)\)/;
+        var regexp = /url\s?\((.+)\)/;
         var img_src = regexp.exec(backgroundImageProperty)[1];
         return img_src.replace(/(['"])/g, '');
     };
@@ -584,7 +593,21 @@ var ImgCache = {
         };
         if (Helpers.isCordova() && window.requestFileSystem) {
             // PHONEGAP
-            window.requestFileSystem(Helpers.getCordovaStorageType(ImgCache.options.usePersistentCache), 0, _gotFS, _fail);
+            if (ImgCache.options.cordovaFilesystemRoot) {
+                try {
+                    window.resolveLocalFileSystemURL(
+                        ImgCache.options.cordovaFilesystemRoot,
+                        function (dirEntry) {
+                            _gotFS({ root: dirEntry });
+                        },
+                        _fail
+                    );
+                } catch (e) {
+                    _fail({ code: e.message })
+                }
+            } else {
+                window.requestFileSystem(Helpers.getCordovaStorageType(ImgCache.options.usePersistentCache), 0, _gotFS, _fail);
+            }
         } else {
             //CHROME
             var savedFS = window.requestFileSystem || window.webkitRequestFileSystem;
@@ -691,6 +714,7 @@ var ImgCache = {
             return;
         }
 
+        var original_img_src = img_src;
         img_src = Helpers.sanitizeURI(img_src);
 
         var path = Private.getCachedFilePath(img_src);
@@ -703,11 +727,12 @@ var ImgCache = {
         }
 
         // try to get the file entry: if it fails, there's no such file in the cache
+        // if it fails, we send the original path, not the sanitized one.
         ImgCache.attributes.filesystem.root.getFile(
             path,
             { create: false },
             function (file_entry) { response_callback(img_src, file_entry); },
-            function () { response_callback(img_src, null); }
+            function () { response_callback(original_img_src, null); }
         );
     };
 

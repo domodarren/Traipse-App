@@ -22,7 +22,7 @@ The Friends service returns an array of friend data
       <ion-item class="item item-divider item-text-wrap" type="item-text-wrap">
         <h2>Points Earned: {{tourPoints}}</h2>
       </ion-item>
-      <img id="image-tour" ng-src="{{tour.image}}" style="width: 100%">
+      <img id="image-tour" ic-src="{{tour.image}}" img-cache style="width: 100%">
       <div class="padding">
         <h3>Description</h3>
         <p ng-bind-html="tour.description | linky | externalLinks"></p>

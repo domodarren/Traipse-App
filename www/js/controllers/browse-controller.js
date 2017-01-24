@@ -457,6 +457,7 @@ app.controller('BrowseCtrl', function(
 
     $scope.tourModal.show();
 
+    /*
     if ($scope.modalTour.imageCached){
       $timeout(function(){ // timeout to give modal time to render dom
         var targetId = '#image-tour-' + $scope.modalTour.id;
@@ -471,6 +472,7 @@ app.controller('BrowseCtrl', function(
         });
       },300);
     }
+     */
   };
   
   $scope.closeTourModal = function() {
@@ -529,6 +531,7 @@ app.controller('BrowseCtrl', function(
       $scope.modalTours = idsFilter($scope.tours, location.tours);
     }
 
+    /*
     if ($scope.modalLocation.imageCached){
       $timeout(function(){ // timeout to give modal time to render dom
         var targetId = '#image-location-' + $scope.modalLocation.id;
@@ -543,6 +546,7 @@ app.controller('BrowseCtrl', function(
         });
       },300);
     }
+     */
   };
 
   $scope.openMarker = function(instance, event, data){

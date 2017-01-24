@@ -1,7 +1,7 @@
 /* eslint camelcase: "off" */
 import Config from './config';
 import { _, console, userAgent } from './utils';
-import { ce } from './ce';
+import { autotrack } from './autotrack';
 
 /*
  * Mixpanel JS Library
@@ -712,14 +712,14 @@ var create_mplib = function(token, config, name) {
     if (instance.get_config('autotrack')) {
         var num_buckets = 100;
         var num_enabled_buckets = 100;
-        if (!ce.enabledForProject(instance.get_config('token'), num_buckets, num_enabled_buckets)) {
+        if (!autotrack.enabledForProject(instance.get_config('token'), num_buckets, num_enabled_buckets)) {
             instance['__autotrack_enabled'] = false;
             console.log('Not in active bucket: disabling Automatic Event Collection.');
-        } else if (!ce.isBrowserSupported()) {
+        } else if (!autotrack.isBrowserSupported()) {
             instance['__autotrack_enabled'] = false;
             console.log('Disabling Automatic Event Collection because this browser is not supported');
         } else {
-            ce.init(instance);
+            autotrack.init(instance);
         }
 
         try {
@@ -922,7 +922,7 @@ MixpanelLib.prototype._send_request = function(url, data, callback) {
             req.onreadystatechange = function () {
                 if (req.readyState === 4) { // XMLHttpRequest.DONE == 4, except in safari 4
                     if (url.indexOf('api.mixpanel.com/track') !== -1) {
-                        ce.checkForBackoff(req);
+                        autotrack.checkForBackoff(req);
                     }
                     if (req.status === 200) {
                         if (callback) {
@@ -1326,7 +1326,7 @@ MixpanelLib.prototype._register_single = function(prop, value) {
  * basis (e.g., each time a user logs in after registering).
  * Do not call identify() at the same time as alias().
  *
- * @param {String} unique_id A string that uniquely identifies a user
+ * @param {String} [unique_id] A string that uniquely identifies a user. If not provided, the distinct_id currently in the persistent store (cookie or localStorage) will be used.
  */
 MixpanelLib.prototype.identify = function(unique_id, _set_callback, _add_callback, _append_callback, _set_once_callback, _union_callback) {
     // Optional Parameters
@@ -1369,7 +1369,7 @@ MixpanelLib.prototype.reset = function() {
  *
  *     // set distinct_id after the mixpanel library has loaded
  *     mixpanel.init('YOUR PROJECT TOKEN', {
- *         loaded: function() {
+ *         loaded: function(mixpanel) {
  *             distinct_id = mixpanel.get_distinct_id();
  *         }
  *     });
@@ -1527,7 +1527,7 @@ MixpanelLib.prototype.get_config = function(prop_name) {
  *
  *     // grab value for 'user_id' after the mixpanel library has loaded
  *     mixpanel.init('YOUR PROJECT TOKEN', {
- *         loaded: function() {
+ *         loaded: function(mixpanel) {
  *             user_id = mixpanel.get_property('user_id');
  *         }
  *     });
@@ -1561,7 +1561,7 @@ MixpanelLib.prototype._check_and_handle_notifications = function(distinct_id) {
 
     var data = {
         'verbose':     true,
-        'version':     '1',
+        'version':     '2',
         'lib':         'web',
         'token':       this.get_config('token'),
         'distinct_id': distinct_id
@@ -2038,15 +2038,17 @@ MixpanelLib._Notification = function(notif_data, mixpanel_instance) {
 
     this.body            = (_.escapeHTML(notif_data['body']) || '').replace(/\n/g, '<br/>');
     this.cta             = _.escapeHTML(notif_data['cta']) || 'Close';
-    this.dest_url        = _.escapeHTML(notif_data['cta_url']) || null;
-    this.image_url       = _.escapeHTML(notif_data['image_url']) || null;
     this.notif_type      = _.escapeHTML(notif_data['type']) || 'takeover';
     this.style           = _.escapeHTML(notif_data['style']) || 'light';
-    this.thumb_image_url = _.escapeHTML(notif_data['thumb_image_url']) || null;
     this.title           = _.escapeHTML(notif_data['title']) || '';
-    this.video_url       = _.escapeHTML(notif_data['video_url']) || null;
     this.video_width     = MPNotif.VIDEO_WIDTH;
     this.video_height    = MPNotif.VIDEO_HEIGHT;
+
+    // These fields are url-sanitized in the backend already.
+    this.dest_url        = notif_data['cta_url'] || null;
+    this.image_url       = notif_data['image_url'] || null;
+    this.thumb_image_url = notif_data['thumb_image_url'] || null;
+    this.video_url       = notif_data['video_url'] || null;
 
     this.clickthrough = true;
     if (!this.dest_url) {

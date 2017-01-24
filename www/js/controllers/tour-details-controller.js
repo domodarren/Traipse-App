@@ -68,6 +68,7 @@ app.controller('TourDetailCtrl', function(
       var targetId = '#image-tour';
       var target = angular.element(document.querySelector(targetId));
 
+      /*
       ImgCache.cacheFile(target.attr('src'), function () {
         ImgCache.useCachedFile(target, function () {
           console.log('now using local copy');
@@ -75,6 +76,7 @@ app.controller('TourDetailCtrl', function(
           console.log('could not load from cache');
         })
       });
+      */
     }
     // if on a new tour, start from lat/lng of first stop and store it for later use
     if($scope.$storage.currentTourId != $scope.tour.id) {

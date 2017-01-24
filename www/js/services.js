@@ -1,6 +1,6 @@
 angular.module('traipse.services', [])
 
-.factory('TraipseData', function($localStorage, $http, $q, Constants) {
+.factory('TraipseData', function($localStorage, $http, $q, Constants, ImgCache) {
 
   return {
     all: function() {
@@ -34,27 +34,41 @@ angular.module('traipse.services', [])
             longitude: value.lng
           }
 
-          if(value.image != "img/original/missing.png"){
-            ImgCache.cacheFile(value.image);
-            console.log('cached image: ' + value.image);
-            $localStorage.traipseData.locations[key].imageCached = true;
-          }
+          ImgCache.$promise.then(function() {
+            if(value.image && value.image != "img/original/missing.png") {
+              ImgCache.isCached(value.image, function(src,is_cached) {
+                if(!is_cached) {
+                  ImgCache.cacheFile(value.image);
+                  console.log('cached image: ' + value.image);
+                  $localStorage.traipseData.locations[key].imageCached = true;
+                }
+              });
+            }
 
-          if(value.completed_image != "img/original/missing.png"){
-            ImgCache.cacheFile(value.completed_image);
-            console.log('cached image: ' + value.completed_image);
-            $localStorage.traipseData.locations[key].completedImageCached = true;
-          }
+            if(value.completed_img && value.completed_image != "img/original/missing.png") {
+              ImgCache.isCached(value.completed_img, function(src,is_cached) {
+                if(!is_cached) {
+                  ImgCache.cacheFile(value.completed_image);
+                  console.log('cached image: ' + value.completed_image);
+                  $localStorage.traipseData.locations[key].completedImageCached = true;
+                }
+              });
+            }
+          });
 
           // also create a locations map based on ID
           $localStorage.locationIdMap[value.id] = $localStorage.traipseData.locations[key];
         });
 
         angular.forEach($localStorage.traipseData.tours, function(value, key) {
-          if(value.image != "img/original/missing.png"){
-            ImgCache.cacheFile(value.image);
-            console.log('cached image: ' + value.image);
-            $localStorage.traipseData.tours[key].imageCached = true;
+          if(value.image && value.image != "img/original/missing.png"){
+            ImgCache.isCached(value.image, function(src,is_cached) {
+              if(!is_cached) {
+                ImgCache.cacheFile(value.image);
+                console.log('cached image: ' + value.image);
+                $localStorage.traipseData.tours[key].imageCached = true;
+              }
+            });
           }
         });
         

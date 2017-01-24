@@ -1,3 +1,56 @@
+**2.10.0** (19 Jan 2017)
+- Identify UC Browser automatically
+
+**2.9.17** (8 Dec 2016)
+- In-app notifications now fetch pre-sanitized/url-encoded URLs from the Mixpanel API
+
+**2.9.16** (5 Oct 2016)
+Autotrack:
+- Bugfix: Check tagNames instead of element references
+
+**2.9.15** (28 Sep 2016)
+Autotrack:
+- Bugfix: Handle SVG class names properly, remove appHost param
+
+**2.9.14** (23 Aug 2016)
+Autotrack:
+- Bugfix: Pass appHost from the editor entry so the editor always uses the right appHost
+
+**2.9.13** (23 Aug 2016)
+Autotrack:
+- Bugfix: Only allow one instance of autotrack to be enabled per project token
+
+**2.9.11/12** (20 Aug 2016)
+Autotrack:
+- Bugfix: Revert delay navigation changes introduced in 2.9.6
+
+**2.9.10** (16 Aug 2016)
+Autotrack:
+- Bugfix: use indexOf instead of startsWith
+
+**2.9.9** (16 Aug 2016)
+Autotrack:
+- Do not delay navigation when the href is just a hash
+
+**2.9.8** (15 Aug 2016)
+Autotrack:
+- Properly handle getting class names from SVGs
+- Add readOnly parameter for Autotrack editor
+- Reconstruct Autotrack editor URL to avoid build issue
+- More tests
+
+**2.9.7** (11 Aug 2016)
+Autotrack:
+- Don't attach property keys of stripped values to events
+- Tests
+
+**2.9.6** (8 Aug 2016)
+Autotrack:
+- Delay navigation on link clicks for better tracking
+
+**2.9.5** (27 Jul 2016)
+- Autotrack: remove dependency on nearestInteractiveElement and fix a few autotrack edge cases
+
 **2.9.4** (22 Jul 2016)
 - Cookie setting fix: return cookie setting function to its previous functionality of using days instead of seconds
 

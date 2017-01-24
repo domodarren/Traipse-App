@@ -10,7 +10,7 @@
 (function () {
   'use strict';
 
-angular.module('traipse', ['ionic', 'traipse.services', 'uiGmapgoogle-maps', 'ui.bootstrap', 'ngStorage'], function($httpProvider) {
+angular.module('traipse', ['ionic', 'traipse.services', 'uiGmapgoogle-maps', 'ui.bootstrap', 'ngStorage', 'ImgCache'], function($httpProvider) {
   // Use x-www-form-urlencoded Content-Type
   $httpProvider.defaults.headers.post['Content-Type'] = 'application/x-www-form-urlencoded;charset=utf-8';
 
@@ -56,7 +56,7 @@ angular.module('traipse', ['ionic', 'traipse.services', 'uiGmapgoogle-maps', 'ui
   }];
 })
 
-.run(function($ionicPlatform, $rootScope) {
+.run(function($ionicPlatform, $rootScope, ImgCache) {
   $ionicPlatform.ready(function() {
 
     mixpanel.track("app started");
@@ -72,7 +72,7 @@ angular.module('traipse', ['ionic', 'traipse.services', 'uiGmapgoogle-maps', 'ui
 
     $rootScope.mapLoaded = false;
 
-    ImgCache.init(function () {
+    ImgCache.$init(function () {
       console.log('ImgCache init: success!');
 
       // from within this function you're now able to call other ImgCache methods
@@ -133,12 +133,17 @@ angular.module('traipse', ['ionic', 'traipse.services', 'uiGmapgoogle-maps', 'ui
   }
 })
 
-.config(function($stateProvider, $urlRouterProvider, uiGmapGoogleMapApiProvider) {
+.config(function($stateProvider, $urlRouterProvider, uiGmapGoogleMapApiProvider, ImgCacheProvider) {
 
   uiGmapGoogleMapApiProvider.configure({
     key: 'AIzaSyD2RXPsOgjrrk4eUCoh00fJKeQ2d7oz-8s',
     v: '3'
   });
+
+  ImgCacheProvider.setOptions({
+    usePersistentCache: true
+  });
+  ImgCacheProvider.manualInit = true;
 
   // Ionic uses AngularUI Router which uses the concept of states
   // Learn more here: https://github.com/angular-ui/ui-router

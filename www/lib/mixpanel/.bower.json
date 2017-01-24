@@ -17,12 +17,12 @@
     "tests",
     "vendor"
   ],
-  "version": "2.9.4",
-  "_release": "2.9.4",
+  "version": "2.10.0",
+  "_release": "2.10.0",
   "_resolution": {
     "type": "version",
-    "tag": "v2.9.4",
-    "commit": "0e199bd6a041e51ad68f071c845409a5a8cdd8c9"
+    "tag": "v2.10.0",
+    "commit": "8a9255958250556848057e6b5adf504172e091a2"
   },
   "_source": "https://github.com/mixpanel/mixpanel-js.git",
   "_target": "^2.8.1",

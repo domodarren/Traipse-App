@@ -13,9 +13,11 @@
     "lodash": "3.10.1",
     "imgcache.js": "https://github.com/chrisben/imgcache.js.git#^1.0.0",
     "mixpanel": "^2.8.1",
-    "angular-ui-router": "^0.3.1"
+    "angular-ui-router": "^0.3.1",
+    "angular-imgcache": "angular-imgcache.js#^1.1.0"
   },
   "resolutions": {
-    "angular-google-maps": "^2.3.2"
+    "angular-google-maps": "^2.3.2",
+    "angular-ui-router": "^0.3.1"
   }
 }

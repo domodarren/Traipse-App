@@ -69,7 +69,7 @@
 
 	    var Config = {
 	        DEBUG: false,
-	        LIB_VERSION: '2.9.4'
+	        LIB_VERSION: '2.10.0'
 	    };
 
 	    // since es6 imports are static and we run unit tests from the console, window won't be defined when importing this file
@@ -104,7 +104,12 @@
 	    var nativeIndexOf = ArrayProto.indexOf;
 	    var nativeIsArray = Array.isArray;
 	    var breaker = {};
-	    var _ = {};
+	    var _ = {
+	        trim: function(str) {
+	            // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/Trim#Polyfill
+	            return str.replace(/^[\s\uFEFF\xA0]+|[\s\uFEFF\xA0]+$/g, '');
+	        }
+	    };
 
 	    // Console override
 	    var console$1 = {
@@ -1063,7 +1068,9 @@
 	                secure = '; secure';
 	            }
 
-	            document$1.cookie = name + '=' + encodeURIComponent(value) + expires + '; path=/' + cdomain + secure;
+	            var new_cookie_val = name + '=' + encodeURIComponent(value) + expires + '; path=/' + cdomain + secure;
+	            document$1.cookie = new_cookie_val;
+	            return new_cookie_val;
 	        },
 
 	        remove: function(name, cross_subdomain) {
@@ -1454,6 +1461,8 @@
 	                return 'Chrome';
 	            } else if (_.includes(user_agent, 'CriOS')) {
 	                return 'Chrome iOS';
+	            } else if (_.includes(user_agent, 'UCWEB') || _.includes(user_agent, 'UCBrowser')) {
+	                return 'UC Browser';
 	            } else if (_.includes(user_agent, 'FxiOS')) {
 	                return 'Firefox iOS';
 	            } else if (_.includes(vendor, 'Apple')) {
@@ -1488,6 +1497,7 @@
 	                'Microsoft Edge': /Edge\/(\d+(\.\d+)?)/,
 	                'Chrome': /Chrome\/(\d+(\.\d+)?)/,
 	                'Chrome iOS': /CriOS\/(\d+(\.\d+)?)/,
+	                'UC Browser' : /(UCBrowser|UCWEB)\/(\d+(\.\d+)?)/,
 	                'Safari': /Version\/(\d+(\.\d+)?)/,
 	                'Mobile Safari': /Version\/(\d+(\.\d+)?)/,
 	                'Opera': /(Opera|OPR)\/(\d+(\.\d+)?)/,
@@ -1606,122 +1616,23 @@
 	    _['info']['browser']    = _.info.browser;
 	    _['info']['properties'] = _.info.properties;
 
-	    var elementHasOwnHandler = function elementHasOwnHandler(element) {
-	        var tests = [function (node) {
-	            return ['form', 'input', 'select', 'textarea', 'submit', 'a'].indexOf(node.tagName.toLowerCase()) > -1;
-	        }, function (node) {
-	            // for onclick properties and attributes
-	            return node.onclick || node.getAttribute('onclick');
-	        }, function (node) {
-	            return !!(window.jQuery._data || window.jQuery.data)(node, 'events');
-	        }, function (node) {
-	            // jquery 1.3.x and 1.4x
-	            return node.getAttribute('data-events');
-	        }, function (node) {
-	            // jquery 1.5.x
-	            for (var i = 0; i < window.Event.observers.length; i++) {
-	                var observer = window.Event.observers[i];
-	                if ((observer || [])[0] === node) {
-	                    return true;
-	                }
-	            }
-	            return false;
-	        }, function (node) {
-	            // jquery 1.6 to 1.6.0.3
-	            return window.Event.cache[node._eventId || node._prototypeEventID[0]].click[0];
-	        }];
-
-	        for (var i = 0; i < tests.length; i++) {
-	            var test = tests[i];
-	            try {
-	                if (test(element)) {
-	                    return true;
-	                }
-	            } catch (e) {}
-	        }
-	        return false;
-	    };
-
-	    var nearestInteractiveElement = function nearestInteractiveElement(element, cache) {
-	        /*** Don't mess with this stuff without testing the changes on IE8 first, it's very brittle ***/
-	        if (cache && cache[element] && cache[element].element === element) {
-	            return cache[element].closest;
-	        }
-	        var tagName = element.tagName.toLowerCase();
-	        if (tagName === 'html' || tagName === 'head') {
-	            return null;
-	        }
-
-	        // next, try to find the closest element that seems interactive
-	        var child = void 0,
-	            closest = void 0;
-	        var candidate = element;
-	        var visited_candidates = [];
-
-	        do {
-	            visited_candidates.push(candidate);
-
-	            // skip candidates that don't accept pointer events
-	            if (candidate.style['pointer-events'] === 'none') {
-	                child = candidate;
-	                candidate = candidate.parentElement;
-	                continue;
-	            }
-
-	            // if the cursor becomes default, assume that the child was clickable
-	            if (child) {
-	                var candidateStyles = window.getComputedStyle(candidate);
-	                var childStyles = window.getComputedStyle(child);
-	                var cursor = candidateStyles.cursor;
-	                if ((cursor === 'default' || cursor === 'auto') && cursor !== childStyles.cursor) {
-	                    closest = child;
-	                    break;
-	                }
-	            }
-
-	            // if there are data- attributes we assume that it's used for something interactive
-	            var attrs = candidate.attributes;
-	            for (var i = 0; i < attrs.length; i++) {
-	                if (/^data\-/.test(attrs[i].name)) {
-	                    closest = candidate;
-	                    break;
-	                }
-	            }
-
-	            // if the element has its own click handler, it is almost certainly clickable
-	            if (elementHasOwnHandler(candidate)) {
-	                closest = candidate;
-	                break;
-	            }
-
-	            child = candidate;
-	            candidate = candidate.parentElement;
-	        } while (candidate && candidate.tagName.toLowerCase() !== 'body');
-
-	        if (cache && closest) {
-	            for (var _i = 0; _i < visited_candidates.length; _i++) {
-	                var _candidate = visited_candidates[_i];
-	                cache[_candidate] = closest;
-	            }
-	            cache[element] = {
-	                closest: closest,
-	                element: element
-	            };
-	        }
-
-	        return closest || element;
-	    };
-
 	    var DISABLE_COOKIE = '__mpced';
 
-	    var ce = {
+	    // specifying these locally here since some websites override the global Node var
+	    // ex: https://www.codingame.com/
+	    var ELEMENT_NODE = 1;
+	    var TEXT_NODE = 3;
+
+	    var autotrack = {
+	        _initializedTokens: [],
+
 	        _previousElementSibling: function(el) {
 	            if (el.previousElementSibling) {
 	                return el.previousElementSibling;
 	            } else {
 	                do {
 	                    el = el.previousSibling;
-	                } while (el && el.nodeType !== 1);
+	                } while (el && el.nodeType !== ELEMENT_NODE);
 	                return el;
 	            }
 	        },
@@ -1740,20 +1651,28 @@
 	            }
 	        },
 
-	        _getPropertiesFromElement: function(elem, includeTextContent) {
-	            includeTextContent = !!includeTextContent;
+	        _getClassName: function(elem) {
+	            switch(typeof elem.className) {
+	                case 'string':
+	                    return elem.className;
+	                case 'object': // handle cases where className might be SVGAnimatedString or some other type
+	                    return elem.className.baseVal || elem.getAttribute('class') || '';
+	                default: // future proof
+	                    return '';
+	            }
+	        },
+
+	        _getPropertiesFromElement: function(elem) {
 	            var props = {
-	                'classes': elem.className.split(' '),
-	                'tag_name': elem.tagName
+	                'classes': this._getClassName(elem).split(' '),
+	                'tag_name': elem.tagName.toLowerCase()
 	            };
 
-	            if (includeTextContent) {
-	                // The "replace" here is a replacement for "trim," which some old browsers don't have
-	                props['text'] = elem.textContent.replace(/^[\s\uFEFF\xA0]+|[\s\uFEFF\xA0]+$/g, '').substring(0, 255);
-	            }
-
 	            if (_.includes(['input', 'select', 'textarea'], elem.tagName.toLowerCase())) {
-	                props['value'] = this._getFormFieldValue(elem);
+	                var formFieldValue = this._getFormFieldValue(elem);
+	                if (this._includeProperty(elem, formFieldValue)) {
+	                    props['value'] = formFieldValue;
+	                }
 	            }
 
 	            _.each(elem.attributes, function(attr) {
@@ -1775,12 +1694,23 @@
 	            return props;
 	        },
 
+	        /*
+	         * Due to potential reference discrepancies (such as the webcomponents.js polyfill)
+	         * We want to match tagNames instead of specific reference because something like element === document.body
+	         * won't always work because element might not be a native element.
+	         */
+	        _isTag: function(el, tag) {
+	            return el && el.tagName && el.tagName.toLowerCase() === tag.toLowerCase();
+	        },
+
 	        _shouldTrackDomEvent: function(element, event) {
-	            if (!(element && typeof(element) === 'object')) {
+	            if (!element || this._isTag(element, 'html') || element.nodeType !== ELEMENT_NODE) {
 	                return false;
 	            }
 	            var tag = element.tagName.toLowerCase();
 	            switch (tag) {
+	                case 'html':
+	                    return false;
 	                case 'form':
 	                    return event.type === 'submit';
 	                case 'input':
@@ -1807,7 +1737,7 @@
 	        },
 
 	        _getInputValue: function(input) {
-	            var value;
+	            var value = null;
 	            var type = input.type.toLowerCase();
 	            switch(type) {
 	                case 'checkbox':
@@ -1841,28 +1771,36 @@
 	            return value;
 	        },
 
-	        _sanitizeInputValue: function(input, value) {
-	            var classes = (input.className || '').split(' ');
-	            if (_.includes(classes, 'mp-never-strip-value')) { // never sanitize inputs with class "mp-never-strip-value"
-	                return value;
-	            } else if (_.includes(classes, 'mp-always-strip-value')) { // always sanitize fields with class "mp-always-strip-value"
-	                return '[stripped]';
+	        _includeProperty: function(input, value) {
+	            for (var curEl = input; curEl.parentNode && !this._isTag(curEl, 'body'); curEl = curEl.parentNode) {
+	                var classes = this._getClassName(curEl).split(' ');
+	                if (_.includes(classes, 'mp-sensitive') || _.includes(classes, 'mp-no-track')) {
+	                    return false;
+	                }
+	            }
+
+	            if (_.includes(this._getClassName(input).split(' '), 'mp-include')) {
+	                return true;
+	            }
+
+	            if (value === null) {
+	                return false;
 	            }
 
 	            // don't include hidden or password fields
 	            var type = input.type || '';
 	            switch(type.toLowerCase()) {
 	                case 'hidden':
-	                    return '[stripped]';
+	                    return false;
 	                case 'password':
-	                    return '[stripped]';
+	                    return false;
 	            }
 
 	            // filter out data from fields that look like sensitive fields
 	            var name = input.name || input.id || '';
 	            var sensitiveNameRegex = /^cc|cardnum|ccnum|creditcard|csc|cvc|cvv|exp|pass|seccode|securitycode|securitynum|socialsec|socsec|ssn/i;
 	            if (sensitiveNameRegex.test(name.replace(/[^a-zA-Z0-9]/g, ''))) {
-	                return '[stripped]';
+	                return false;
 	            }
 
 	            if (typeof value === 'string') {
@@ -1870,18 +1808,17 @@
 	                // see: https://www.safaribooksonline.com/library/view/regular-expressions-cookbook/9781449327453/ch04s20.html
 	                var ccRegex = /^(?:(4[0-9]{12}(?:[0-9]{3})?)|(5[1-5][0-9]{14})|(6(?:011|5[0-9]{2})[0-9]{12})|(3[47][0-9]{13})|(3(?:0[0-5]|[68][0-9])[0-9]{11})|((?:2131|1800|35[0-9]{3})[0-9]{11}))$/;
 	                if (ccRegex.test((value || '').replace(/[\- ]/g, ''))) {
-	                    return '[stripped]';
+	                    return false;
 	                }
 
 	                // check to see if input value looks like a social security number
 	                var ssnRegex = /(^\d{3}-?\d{2}-?\d{4}$)/;
 	                if (ssnRegex.test(value)) {
-	                    return '[stripped]';
+	                    return false;
 	                }
 	            }
 
-	            // return unmodified value
-	            return value;
+	            return true;
 	        },
 
 	        _getFormFieldValue: function(field) {
@@ -1897,7 +1834,7 @@
 	                    val = field.value || field.textContent;
 	                    break;
 	            }
-	            return this._sanitizeInputValue(field, val);
+	            return this._includeProperty(field, val) ? val : null;
 	        },
 
 	        _getFormFieldProperties: function(form) {
@@ -1907,7 +1844,7 @@
 	                if (name !== null) {
 	                    name = '$form_field__' + name;
 	                    var val = this._getFormFieldValue(field);
-	                    if (val !== undefined) {
+	                    if (this._includeProperty(field, val)) {
 	                        var prevFieldVal = formFieldProps[name];
 	                        if (prevFieldVal !== undefined) { // combine values for inputs of same name
 	                            formFieldProps[name] = [].concat(prevFieldVal, val);
@@ -1957,83 +1894,83 @@
 	            }
 	        },
 
+	        _getEventTarget: function(e) {
+	            // https://developer.mozilla.org/en-US/docs/Web/API/Event/target#Compatibility_notes
+	            if (typeof e.target === 'undefined') {
+	                return e.srcElement;
+	            } else {
+	                return e.target;
+	            }
+	        },
+
 	        _trackEvent: function(e, instance) {
 	            /*** Don't mess with this code without running IE8 tests on it ***/
-	            var target;
-	            if (typeof e.target === 'undefined') {
-	                target = e.srcElement;
-	            } else {
-	                target = e.target;
-	            }
-	            if (target.nodeType && target.nodeType === Node.TEXT_NODE) { // defeat Safari bug (see: http://www.quirksmode.org/js/events_properties.html)
+	            var target = this._getEventTarget(e);
+	            if (target.nodeType === TEXT_NODE) { // defeat Safari bug (see: http://www.quirksmode.org/js/events_properties.html)
 	                target = target.parentNode;
 	            }
 
-	            if (target === document || target === document.body || target.nodeType !== Node.ELEMENT_NODE) {
-	                return;
-	            }
-
-
-	            // The actual target element might be some <span> inside a button or anchor tag.
-	            // We use the 'nearestInteractiveElement' to attempt to detect the
-	            // element that is actually interesting (i.e. interactable)
-	            // that way the top level properties are more consistent and
-	            // more likely to be what our customers expect to see
-	            //
-	            // E.g <a href="some_page.html"><span>Hello <span style="font-weight: bold">You</span></span></a>
-	            // If that is clicked, an inner span is likely the e.target but it's more likely our customers
-	            // care about the click on the anchor tag. 'nearestInteractElement' will return the anchor tag given
-	            // one of those spans.
-	            var calculatedTarget = nearestInteractiveElement(target);
-
-	            // allow users to programatically prevent tracking of elements by adding class 'mp-no-track'
-	            var targetClasses = (target.className || '').split(' ');
-	            var calculatedTargetClasses = (calculatedTarget.className || '').split(' ');
-	            var classes = targetClasses.concat(calculatedTargetClasses);
-	            if (_.includes(classes, 'mp-no-track')) {
-	                return;
-	            }
-
-	            var targetElementList = [target];
-	            var curEl = target;
-	            while (curEl.parentNode && curEl.parentNode !== document.body) {
-	                targetElementList.push(curEl.parentNode);
-	                curEl = curEl.parentNode;
-	            }
-
-	            var elementsJson = [];
 	            if (this._shouldTrackDomEvent(target, e)) {
-	                _.each(targetElementList, function(el, idx) {
-	                    elementsJson.push(this._getPropertiesFromElement(el, idx === 0));
-	                }, this);
-
-	                var calculatedTargetProps = this._getPropertiesFromElement(calculatedTarget, true);
-	                var calculatedTargetIdx = targetElementList.indexOf(calculatedTarget);
-	                var propsToIgnore = ['attr__class', 'nth_child', 'nth_of_type'];
-	                var elProps = {};
-	                for (var prop in calculatedTargetProps) {
-	                    if (propsToIgnore.indexOf(prop) === -1) {
-	                        elProps['$el_' + prop] = calculatedTargetProps[prop];
-	                    }
+	                var targetElementList = [target];
+	                var curEl = target;
+	                while (curEl.parentNode && !this._isTag(curEl, 'body')) {
+	                    targetElementList.push(curEl.parentNode);
+	                    curEl = curEl.parentNode;
 	                }
 
-	                var formFieldProps = {};
-	                if (e.type === 'submit' && e.target.tagName.toLowerCase() === 'form') {
-	                    formFieldProps = this._getFormFieldProperties(e.target);
+	                var elementsJson = [];
+	                var href, elementText, form, explicitNoTrack = false;
+	                _.each(targetElementList, function(el, idx) {
+	                    // if the element or a parent element is an anchor tag
+	                    // include the href as a property
+	                    if (el.tagName.toLowerCase() === 'a') {
+	                        href = el.getAttribute('href');
+	                    } else if (el.tagName.toLowerCase() === 'form') {
+	                        form = el;
+	                    }
+	                    // crawl up to max of 5 nodes to populate text content
+	                    if (!elementText && idx < 5 && el.textContent) {
+	                        var textContent = _.trim(el.textContent);
+	                        if (textContent) {
+	                            elementText = textContent.replace(/[\r\n]/g, ' ').replace(/[ ]+/g, ' ').substring(0, 255);
+	                        }
+	                    }
+
+	                    // allow users to programatically prevent tracking of elements by adding class 'mp-no-track'
+	                    var classes = this._getClassName(el).split(' ');
+	                    if (_.includes(classes, 'mp-no-track')) {
+	                        explicitNoTrack = true;
+	                    }
+
+	                    elementsJson.push(this._getPropertiesFromElement(el));
+	                }, this);
+
+	                if (explicitNoTrack) {
+	                    return false;
 	                }
 
 	                var props = _.extend(
 	                    this._getDefaultProperties(e.type),
 	                    {
-	                        '$calculatedElementIdx': calculatedTargetIdx,
-	                        '$elements':  elementsJson
+	                        '$elements':  elementsJson,
+	                        '$el_attr__href': href,
+	                        '$el_text': elementText
 	                    },
-	                    elProps,
-	                    formFieldProps,
 	                    this._getCustomProperties(targetElementList)
 	                );
+
+	                if (form && (e.type === 'submit' || e.type === 'click')) {
+	                    _.extend(props, this._getFormFieldProperties(form));
+	                }
 	                instance.track('$web_event', props);
+	                return true;
 	            }
+	        },
+
+	        // only reason is to stub for unit tests
+	        // since you can't override window.location props
+	        _navigate: function(href) {
+	            window.location.href = href;
 	        },
 
 	        _addDomEventHandlers: function(instance) {
@@ -2057,9 +1994,17 @@
 	                return;
 	            }
 
-	            if (!this._maybeLoadEditor(instance)) { // don't collect everything  when the editor is enabled
+	            var token = instance.get_config('token');
+	            if (this._initializedTokens.indexOf(token) > -1) {
+	                console.log('autotrack already initialized for token "' + token + '"');
+	                return;
+	            }
+	            this._initializedTokens.push(token);
+
+	            if (!this._maybeLoadEditor(instance)) { // don't autotrack actions when the editor is enabled
 	                var parseDecideResponse = _.bind(function(response) {
 	                    if (response && response['config'] && response['config']['enable_collect_everything'] === true) {
+
 	                        if (response['custom_properties']) {
 	                            this._customProperties = response['custom_properties'];
 	                        }
@@ -2069,6 +2014,7 @@
 	                        }, this._getDefaultProperties('pageview')));
 
 	                        this._addDomEventHandlers(instance);
+
 	                    } else {
 	                        instance['__autotrack_enabled'] = false;
 	                    }
@@ -2079,7 +2025,7 @@
 	                        'verbose': true,
 	                        'version': '1',
 	                        'lib': 'web',
-	                        'token': instance.get_config('token')
+	                        'token': token
 	                    },
 	                    instance._prepare_callback(parseDecideResponse)
 	                );
@@ -2095,10 +2041,11 @@
 	                editorParams = {
 	                    'accessToken': _.getHashParam(hash, 'access_token'),
 	                    'accessTokenExpiresAt': (new Date()).getTime() + (Number(expiresInSeconds) * 1000),
-	                    'appHost': instance.get_config('app_host'),
 	                    'bookmarkletMode': !!state['bookmarkletMode'],
 	                    'projectId': state['projectId'],
+	                    'projectOwnerId': state['projectOwnerId'],
 	                    'projectToken': state['token'],
+	                    'readOnly': state['readOnly'],
 	                    'userFlags': state['userFlags'],
 	                    'userId': state['userId']
 	                };
@@ -2157,10 +2104,11 @@
 	                this._editorLoaded = true;
 	                var editorUrl;
 	                var cacheBuster = '?_ts=' + (new Date()).getTime();
+	                var siteMedia = instance.get_config('app_host') + '/site_media';
 	                if (Config.DEBUG) {
-	                    editorUrl = instance.get_config('app_host') + '/site_media/compiled/reports/collect-everything/editor.js' + cacheBuster;
+	                    editorUrl = siteMedia + '/compiled/reports/collect-everything/editor.js' + cacheBuster;
 	                } else {
-	                    editorUrl = instance.get_config('app_host') + '/site_media/bundle-webpack/reports/collect-everything/editor.min.js' + cacheBuster;
+	                    editorUrl = siteMedia + '/bundle-webpack/reports/collect-everything/editor.min.js' + cacheBuster;
 	                }
 	                this._loadScript(editorUrl, function() {
 	                    window['mp_load_editor'](editorParams);
@@ -2190,8 +2138,8 @@
 	        }
 	    };
 
-	    _.bind_instance_methods(ce);
-	    _.safewrap_instance_methods(ce);
+	    _.bind_instance_methods(autotrack);
+	    _.safewrap_instance_methods(autotrack);
 
 	    /*
 	     * Mixpanel JS Library
@@ -2902,14 +2850,14 @@
 	        if (instance.get_config('autotrack')) {
 	            var num_buckets = 100;
 	            var num_enabled_buckets = 100;
-	            if (!ce.enabledForProject(instance.get_config('token'), num_buckets, num_enabled_buckets)) {
+	            if (!autotrack.enabledForProject(instance.get_config('token'), num_buckets, num_enabled_buckets)) {
 	                instance['__autotrack_enabled'] = false;
 	                console$1.log('Not in active bucket: disabling Automatic Event Collection.');
-	            } else if (!ce.isBrowserSupported()) {
+	            } else if (!autotrack.isBrowserSupported()) {
 	                instance['__autotrack_enabled'] = false;
 	                console$1.log('Disabling Automatic Event Collection because this browser is not supported');
 	            } else {
-	                ce.init(instance);
+	                autotrack.init(instance);
 	            }
 
 	            try {
@@ -3112,7 +3060,7 @@
 	                req.onreadystatechange = function () {
 	                    if (req.readyState === 4) { // XMLHttpRequest.DONE == 4, except in safari 4
 	                        if (url.indexOf('api.mixpanel.com/track') !== -1) {
-	                            ce.checkForBackoff(req);
+	                            autotrack.checkForBackoff(req);
 	                        }
 	                        if (req.status === 200) {
 	                            if (callback) {
@@ -3516,7 +3464,7 @@
 	     * basis (e.g., each time a user logs in after registering).
 	     * Do not call identify() at the same time as alias().
 	     *
-	     * @param {String} unique_id A string that uniquely identifies a user
+	     * @param {String} [unique_id] A string that uniquely identifies a user. If not provided, the distinct_id currently in the persistent store (cookie or localStorage) will be used.
 	     */
 	    MixpanelLib.prototype.identify = function(unique_id, _set_callback, _add_callback, _append_callback, _set_once_callback, _union_callback) {
 	        // Optional Parameters
@@ -3559,7 +3507,7 @@
 	     *
 	     *     // set distinct_id after the mixpanel library has loaded
 	     *     mixpanel.init('YOUR PROJECT TOKEN', {
-	     *         loaded: function() {
+	     *         loaded: function(mixpanel) {
 	     *             distinct_id = mixpanel.get_distinct_id();
 	     *         }
 	     *     });
@@ -3717,7 +3665,7 @@
 	     *
 	     *     // grab value for 'user_id' after the mixpanel library has loaded
 	     *     mixpanel.init('YOUR PROJECT TOKEN', {
-	     *         loaded: function() {
+	     *         loaded: function(mixpanel) {
 	     *             user_id = mixpanel.get_property('user_id');
 	     *         }
 	     *     });
@@ -3751,7 +3699,7 @@
 
 	        var data = {
 	            'verbose':     true,
-	            'version':     '1',
+	            'version':     '2',
 	            'lib':         'web',
 	            'token':       this.get_config('token'),
 	            'distinct_id': distinct_id
@@ -4228,15 +4176,17 @@
 
 	        this.body            = (_.escapeHTML(notif_data['body']) || '').replace(/\n/g, '<br/>');
 	        this.cta             = _.escapeHTML(notif_data['cta']) || 'Close';
-	        this.dest_url        = _.escapeHTML(notif_data['cta_url']) || null;
-	        this.image_url       = _.escapeHTML(notif_data['image_url']) || null;
 	        this.notif_type      = _.escapeHTML(notif_data['type']) || 'takeover';
 	        this.style           = _.escapeHTML(notif_data['style']) || 'light';
-	        this.thumb_image_url = _.escapeHTML(notif_data['thumb_image_url']) || null;
 	        this.title           = _.escapeHTML(notif_data['title']) || '';
-	        this.video_url       = _.escapeHTML(notif_data['video_url']) || null;
 	        this.video_width     = MPNotif.VIDEO_WIDTH;
 	        this.video_height    = MPNotif.VIDEO_HEIGHT;
+
+	        // These fields are url-sanitized in the backend already.
+	        this.dest_url        = notif_data['cta_url'] || null;
+	        this.image_url       = notif_data['image_url'] || null;
+	        this.thumb_image_url = notif_data['thumb_image_url'] || null;
+	        this.video_url       = notif_data['video_url'] || null;
 
 	        this.clickthrough = true;
 	        if (!this.dest_url) {
