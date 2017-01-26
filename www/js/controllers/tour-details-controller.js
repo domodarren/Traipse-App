@@ -51,6 +51,9 @@ app.controller('TourDetailCtrl', function(
 
   $scope.tour = idFilter($scope.$storage.traipseData.tours, $stateParams.tourId);
 
+  // load imgcache for this tour
+  TraipseData.cacheTourLocations($stateParams.tourId);
+
   mixpanel.track("tour details view shown", {tour: $scope.tour});
 
   $scope.tourBonus = idFilter($scope.$storage.traipseData.challenges, $scope.tour.challenge);
@@ -64,20 +67,6 @@ app.controller('TourDetailCtrl', function(
   }
 
   $timeout(function(){
-    if ($scope.tour.imageCached){
-      var targetId = '#image-tour';
-      var target = angular.element(document.querySelector(targetId));
-
-      /*
-      ImgCache.cacheFile(target.attr('src'), function () {
-        ImgCache.useCachedFile(target, function () {
-          console.log('now using local copy');
-        }, function(){
-          console.log('could not load from cache');
-        })
-      });
-      */
-    }
     // if on a new tour, start from lat/lng of first stop and store it for later use
     if($scope.$storage.currentTourId != $scope.tour.id) {
       // check and make sure there's really a location...otherwise don't move the map

@@ -34,42 +34,22 @@ angular.module('traipse.services', [])
             longitude: value.lng
           }
 
-          ImgCache.$promise.then(function() {
-            if(value.image && value.image != "img/original/missing.png") {
-              ImgCache.isCached(value.image, function(src,is_cached) {
-                if(!is_cached) {
-                  ImgCache.cacheFile(value.image);
-                  console.log('cached image: ' + value.image);
-                  $localStorage.traipseData.locations[key].imageCached = true;
-                }
-              });
-            }
-
-            if(value.completed_img && value.completed_image != "img/original/missing.png") {
-              ImgCache.isCached(value.completed_img, function(src,is_cached) {
-                if(!is_cached) {
-                  ImgCache.cacheFile(value.completed_image);
-                  console.log('cached image: ' + value.completed_image);
-                  $localStorage.traipseData.locations[key].completedImageCached = true;
-                }
-              });
-            }
-          });
-
           // also create a locations map based on ID
           $localStorage.locationIdMap[value.id] = $localStorage.traipseData.locations[key];
         });
 
-        angular.forEach($localStorage.traipseData.tours, function(value, key) {
-          if(value.image && value.image != "img/original/missing.png"){
-            ImgCache.isCached(value.image, function(src,is_cached) {
-              if(!is_cached) {
-                ImgCache.cacheFile(value.image);
-                console.log('cached image: ' + value.image);
-                $localStorage.traipseData.tours[key].imageCached = true;
-              }
-            });
-          }
+        ImgCache.$promise.then(function() {
+          angular.forEach($localStorage.traipseData.tours, function(value, key) {
+            if(value.image && value.image != "img/original/missing.png"){
+              ImgCache.isCached(value.image, function(src,is_cached) {
+                if(!is_cached) {
+                    ImgCache.cacheFile(value.image);
+                    console.log('cached image: ' + value.image);
+                    $localStorage.traipseData.tours[key].imageCached = true;
+                }
+              });
+            }
+          });
         });
         
         // sort locations by position
@@ -83,6 +63,37 @@ angular.module('traipse.services', [])
       });
 
       return deferred.promise;
+    },
+    cacheTourLocations: function(tourId) {
+      tourId = parseInt(tourId); //????
+      ImgCache.$promise.then(function() {
+        angular.forEach($localStorage.traipseData.locations, function(value, key) {
+          if(value.tours.indexOf(tourId) == -1) {
+            // skip this one, not on the requested tour
+            return;
+          }
+
+          if(value.image && value.image != "img/original/missing.png") {
+            ImgCache.isCached(value.image, function(src,is_cached) {
+              if(!is_cached) {
+                ImgCache.cacheFile(value.image);
+                console.log('cached image: ' + value.image);
+                $localStorage.traipseData.locations[key].imageCached = true;
+              }
+            });
+          }
+
+          if(value.completed_img && value.completed_image != "img/original/missing.png") {
+            ImgCache.isCached(value.completed_img, function(src,is_cached) {
+              if(!is_cached) {
+                ImgCache.cacheFile(value.completed_image);
+                console.log('cached image: ' + value.completed_image);
+                $localStorage.traipseData.locations[key].completedImageCached = true;
+              }
+            });
+          }
+        });
+      });
     },
     locationAvailability: function(locationId) {
       var day_names = ['Sun','Mon','Tues','Wed','Thurs','Fri','Sat'];

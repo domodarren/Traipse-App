@@ -332,7 +332,6 @@ app.controller('BrowseCtrl', function(
           navigator.geolocation.getCurrentPosition(cb1,cb2);
         }
       }
-      console.log(fn);
       fn(
         function(position) {
           $scope.$storage.currentLat = position.coords.latitude;
