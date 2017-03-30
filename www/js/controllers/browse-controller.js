@@ -49,6 +49,10 @@ app.controller('BrowseCtrl', function(
   $scope.introModalUp = false;
   $scope.isLoading = false;
 
+  // image loading status flags for modals
+  $scope.locModalImgLoaded = false;
+  $scope.tourModalImgLoaded = false;
+
   // var filterStartLocations = function(){
   //   angular.forEach($scope.tours, function(value, key) {
   //     if (value.start){
@@ -443,7 +447,14 @@ app.controller('BrowseCtrl', function(
     $scope.tourModal = modal;
   });
 
+  // sets the "tour modal image loaded" flag to true
+  $scope.setTourModalImgLoaded = function() {
+    $scope.tourModalImgLoaded = true;
+  };
+
   $scope.openTourModal = function(tour) {
+    $scope.tourModalImgLoaded = false;
+    
     $scope.closeLocationModal();
     $scope.modalTour = tour;
 
@@ -516,7 +527,14 @@ app.controller('BrowseCtrl', function(
     $scope.locationModal = modal;
   });
 
+  // sets the "location modal image loaded" flag to true
+  $scope.setLocModalImgLoaded = function() {
+    $scope.locModalImgLoaded = true;
+  };
+
   $scope.openLocationModal = function(location) {
+    $scope.locModalImgLoaded = false;
+
     $scope.closeTourModal();
     $scope.modalLocation = location;
 

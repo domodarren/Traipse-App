@@ -7,7 +7,8 @@
   </ion-header-bar>
 
   <ion-content>
-    <img id="{{ 'image-location-' + modalLocation.id }}" img-cache ic-src="{{modalLocation.image}}" style="width: 100%;">
+    <img ng-hide="locModalImgLoaded" src="img/white.png" width=100 height=180>
+    <img ng-show="locModalImgLoaded" id="{{ 'image-location-' + modalLocation.id }}" img-cache ic-src="{{modalLocation.image}}" style="width: 100%;" tr-load="setLocModalImgLoaded()">
 
     <div class="row content-body">
       <div class="col col-10">

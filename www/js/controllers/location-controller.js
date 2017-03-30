@@ -30,6 +30,11 @@ app.controller('LocationCtrl', function(
 
   $scope.availabilityText = TraipseData.locationAvailability($scope.location.id);
 
+  $scope.locImgLoaded = false;
+  $scope.setLocImgLoaded = function() {
+    $scope.locImgLoaded = true;
+  };
+
   // open directions in external app
   // An alert dialog
   $scope.showAlert = function(title, message) {

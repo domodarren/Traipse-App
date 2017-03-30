@@ -6,7 +6,8 @@
   </ion-nav-buttons>
 
   <ion-content>
-    <img id="image-location" img-cache ic-src="{{location.image}}" style="width: 100%">
+    <img ng-hide="locImgLoaded" src="img/white.png" width=100 height=180>
+    <img ng-show="locImgLoaded" id="image-location" img-cache ic-src="{{location.image}}" style="width: 100%" tr-load="setLocImgLoaded()">
 
     <div class="row location-directions">
       <div class="col">

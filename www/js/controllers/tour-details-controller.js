@@ -43,6 +43,11 @@ app.controller('TourDetailCtrl', function(
     });
   };
 
+  $scope.tourImgLoaded = false;
+  $scope.setTourImgLoaded = function() {
+    $scope.tourImgLoaded = true;
+  };
+
   //needed for using underscore.js in the view logic
   $scope._ = _;
 

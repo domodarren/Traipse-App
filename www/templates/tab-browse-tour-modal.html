@@ -9,7 +9,8 @@
   <ion-content>
 
     <div class="tour-header">
-      <img id="{{ 'image-tour-' + modalTour.id }}" img-cache ic-src="{{modalTour.image}}" style="width: 100%;">
+      <img ng-hide="tourModalImgLoaded" src="img/white.png" width=100 height=180>
+      <img ng-show="tourModalImgLoaded" id="{{ 'image-tour-' + modalTour.id }}" img-cache ic-src="{{modalTour.image}}" style="width: 100%;" tr-load="setTourModalImgLoaded()">
       <p>Estimated Tour Length: {{modalTour.duration}} hours</p>
     </div>
 
