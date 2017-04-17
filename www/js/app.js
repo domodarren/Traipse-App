@@ -10,7 +10,7 @@
 (function () {
   'use strict';
 
-angular.module('traipse', ['ionic', 'traipse.services', 'uiGmapgoogle-maps', 'ui.bootstrap', 'ngStorage', 'ImgCache', 'traipse.directives'], function($httpProvider) {
+angular.module('traipse', ['ionic', 'traipse.services', 'uiGmapgoogle-maps', 'ui.bootstrap', 'ngStorage', 'ImgCache', 'traipse.directives', 'traipse.filters'], function($httpProvider) {
   // Use x-www-form-urlencoded Content-Type
   $httpProvider.defaults.headers.post['Content-Type'] = 'application/x-www-form-urlencoded;charset=utf-8';
 

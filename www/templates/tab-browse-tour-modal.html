@@ -1,6 +1,6 @@
 <ion-modal-view id="browse-tour">
   <ion-header-bar align-title="center">
-    <h1 class="title">{{modalTour.name}}</h1>
+    <h1 class="title" ng-bind-html="modalTour.name | traipseIcon"></h1>
     <div class="buttons">
       <button class="button button-icon icon ion-ios-close-empty" on-touch="closeTourModal()"></button>
     </div>

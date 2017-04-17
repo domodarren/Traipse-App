@@ -34,7 +34,7 @@
       </ion-item>
 
       <ion-item class="item item-text-wrap" ng-repeat="tour in tours" type="item-text-wrap" ui-sref="tour-detail({ tourId: tour.id })">
-        <p>{{tour.name}}</p>
+        <p ng-bind-html="tour.name | traipseIcon"></p>
       </ion-item>
 
       <ion-item class="item item-divider" type="item-text-wrap" ng-if="$storage.myData.locations.length > 0">

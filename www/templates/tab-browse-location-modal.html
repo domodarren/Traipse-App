@@ -32,7 +32,7 @@
         </ion-item>
         <ion-item ng-repeat="tour in modalTours" on-tap="openTourModal(tour)" class="item-text-wrap item-icon-left">
           <i class="icon ion-map"></i>
-          <p>{{tour.name}}</p>
+          <p ng-bind-html="tour.name | traipseIcon"></p>
         </ion-item>
       </ion-list>
     </div>

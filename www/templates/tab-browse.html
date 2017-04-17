@@ -18,7 +18,7 @@
           Tours
         </ion-item>
         <ion-item class="item item-text-wrap" ng-repeat="tour in tours" ng-if="shouldShowInArea(tour.area)" type="item-text-wrap" on-tap="openTourModal(tour)">
-          <p>{{tour.name}}</p>
+          <p ng-bind-html="tour.name | traipseIcon"></p>
         </ion-item>
       </div>
 
