@@ -56,6 +56,46 @@ app.controller('TourDetailCtrl', function(
 
   $scope.tour = idFilter($scope.$storage.traipseData.tours, $stateParams.tourId);
 
+  // get sponsor information
+  $scope.hasSponsor = (typeof $scope.tour.sponsor_name != 'undefined');
+  if($scope.hasSponsor) {
+    $scope.sponsorBgColor = $scope.tour.sponsor_bg_color;
+    $scope.sponsorTextColor = $scope.tour.sponsor_text_color;
+    $scope.sponsorName = $scope.tour.sponsor_name;
+    $scope.sponsorText = $scope.tour.sponsor_text;
+    $scope.sponsorImage = $scope.tour.sponsor_image;
+    $scope.sponsorSplashImage = $scope.tour.sponsor_splash_image;
+
+    // hack the scroller height to not overlap the sponsor banner
+    $timeout(function() {
+        document.getElementsByClassName('scroll-content')[0].style.height = window.innerHeight-90+"px";
+    }, 1000);
+  }
+
+  // set up sponsor modal
+  $scope.sponsorModalTimeout = 8000;
+  if($scope.hasSponsor && !$scope.$storage.suppressSponsorModal) {
+    $ionicModal.fromTemplateUrl('templates/modal-tour-sponsor.html', {
+      scope: $scope,
+      animation: 'slide-in-up'
+    }).then(function(modal) {
+      $scope.sponsorModal = modal;
+      $scope.sponsorModal.show();
+
+      // auto-close
+      $timeout(function() {
+        $scope.sponsorModal.hide();
+      }, $scope.sponsorModalTimeout);
+    });
+  }
+
+  $scope.closeSponsorModal = function() {
+    $scope.sponsorModal.hide();
+  };
+
+  // reset 'suppress sponsor modal' state
+  $scope.$storage.suppressSponsorModal = false;
+
   // load imgcache for this tour
   TraipseData.cacheTourLocations($stateParams.tourId);
 
@@ -249,11 +289,13 @@ app.controller('TourDetailCtrl', function(
   };
 
   $scope.goToLocation = function(location) {
+    $scope.$storage.suppressSponsorModal = true;
     $state.go('location', {locationId: location.id, tourId: $stateParams.tourId});
     mixpanel.track("tour details view -> location view", {tour: $scope.tour, location: location});
   };
 
   $scope.goToMarkerLocation = function(instance, event, data) {
+    $scope.$storage.suppressSponsorModal = true;
     $state.go('location', {locationId: data.id, tourId: $stateParams.tourId});
     mixpanel.track("tour details view -> location view via marker", {tour: $scope.tour, location: data});
   };
@@ -291,6 +333,9 @@ app.controller('TourDetailCtrl', function(
   //Cleanup the modal when we're done with it!
   $scope.$on('$destroy', function() {
     $scope.modal.remove();
+    if($scope.sponsorModal) {
+      $scope.sponsorModal.remove();
+    }
   });
 
   // --------------------------------------------------------------------------

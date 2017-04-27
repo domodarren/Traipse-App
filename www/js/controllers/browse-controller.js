@@ -668,6 +668,10 @@ app.controller('BrowseCtrl', function(
   $scope.closePrivacyModal = function() {
     $scope.privacyModal.hide();
   };
+
+  $scope.goFaq = function() {
+    $state.go('faq');
+  };
   // --------------------------------------------------------------------------
 
   //Cleanup the modals when we're done with them

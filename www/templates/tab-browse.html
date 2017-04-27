@@ -1,14 +1,15 @@
 <ion-view view-title="Available Traipses" id="browse-view">
-  <ion-nav-buttons>
+  <ion-nav-buttons side="left">
     <button class="button btn-refresh" on-tap="refreshMap()"><i class="icon ion-refresh"></i>refresh</button>
-    &nbsp;
-    <a class="button btn-faq" href="#/faq"><i class="icon ion-help"></i></a>
+  </ion-nav-buttons>
+  <ion-nav-buttons side="right">
+    <button class="button btn-faq" on-tap="goFaq()"><i class="icon ion-help"></i></button>
   </ion-nav-buttons>
   <ion-content>
 
     <div class="button-bar-browse button-bar">
       <button class="button" ng-class="{'button-positive': $storage.showMap}" on-tap="swapView()">Map</button>
-      <button class="button" ng-class="{'button-positive': !$storage.showMap}"on-tap="swapView()">List</button>
+      <button class="button" ng-class="{'button-positive': !$storage.showMap}" on-tap="swapView()">List</button>
     </div>
 
     <ion-list ng-show="$storage.showMap == false" class="browse-list">

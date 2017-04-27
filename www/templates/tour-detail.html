@@ -12,7 +12,6 @@
     </div>
 
     <div ng-show="!$storage.showTourMap">
-
       <ion-item class="item item-divider item-text-wrap" type="item-text-wrap">
         <h2>Points Earned: {{tourPoints}}</h2>
       </ion-item>
@@ -52,4 +51,7 @@
     </div>
 
   </ion-content>
+  <div class="sponsor-banner" ng-show="hasSponsor" style="background-color:{{sponsorBgColor}};color:{{sponsorTextColor}};">
+    <span class="banner-text">{{sponsorName}}</span><img class="banner-img" img-cache ic-src="{{sponsorImage}}">
+  </div>
 </ion-view>
