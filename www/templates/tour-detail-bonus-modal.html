@@ -49,4 +49,7 @@
       </div>
     </form>
   </ion-content>
+  <div class="sponsor-banner" ng-show="hasSponsor" style="background-color:{{sponsorBgColor}};color:{{sponsorTextColor}};">
+    <span class="banner-text">{{sponsorName}}</span><img class="banner-img" img-cache ic-src="{{sponsorImage}}">
+  </div>
 </ion-modal-view>

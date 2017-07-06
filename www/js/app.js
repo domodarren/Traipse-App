@@ -56,7 +56,7 @@ angular.module('traipse', ['ionic', 'traipse.services', 'uiGmapgoogle-maps', 'ui
   }];
 })
 
-.run(function($ionicPlatform, $rootScope, ImgCache) {
+.run(function($ionicPlatform, $rootScope, ImgCache, $localStorage) {
   $ionicPlatform.ready(function() {
 
     mixpanel.track("app started");
@@ -72,6 +72,10 @@ angular.module('traipse', ['ionic', 'traipse.services', 'uiGmapgoogle-maps', 'ui
 
     $rootScope.mapLoaded = false;
 
+    // clear out some cached things from previous run
+    //console.log('clearing cached position stuff');
+    $localStorage.currentTourId = -12;
+
     ImgCache.$init(function () {
       console.log('ImgCache init: success!');
 
@@ -86,8 +90,8 @@ angular.module('traipse', ['ionic', 'traipse.services', 'uiGmapgoogle-maps', 'ui
 
 .value('Constants', {
   //serverUrl: 'http://localhost:3000/', //dev
-  //serverUrl: 'https://traipseweb.herokuapp.com/', //TODO: change to www.traipse.co once prod changeover is complete
-  serverUrl: 'https://d1279lumsi91k0.cloudfront.net/', //staging CF
+  serverUrl: 'https://traipseweb.herokuapp.com/', //TODO: change to www.traipse.co once prod changeover is complete
+  //serverUrl: 'https://d1279lumsi91k0.cloudfront.net/', //staging CF
   googleWebClientId: '706265412352-dt11700fp8q4rj1oh2ta8mknvusaalcv.apps.googleusercontent.com'
 })
 

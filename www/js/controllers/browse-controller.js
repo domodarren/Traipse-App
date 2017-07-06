@@ -15,12 +15,14 @@ app.controller('BrowseCtrl', function(
   };
 
   // test locations
+  // set whichTest to 'null' to disable fake location, or one of the object
+  // keys to use that location
   $scope.testStartCoords = {
     staunton: { lat: 38.156981, lng: -79.056817 },
     suffolk: { lat: 36.731993, lng: -76.5818496 },
     abingdon: { lat: 36.7085557, lng: -82.0037734 }
   };
-  $scope.whichTest = null;
+  $scope.whichTest = 'suffolk';
 
   $scope.mapOptions = { disableDefaultUI: true };
   $scope.typeOptions = {
@@ -415,10 +417,9 @@ app.controller('BrowseCtrl', function(
     $ionicPlatform.ready(function(){
       $timeout(function() {
         $scope.addGeoMarker();
-      }, 1000);
+      }, 100);
     });
-
-  }, 500);
+  }, 1000);
 
   // --------------------------------------------------------------------------
 

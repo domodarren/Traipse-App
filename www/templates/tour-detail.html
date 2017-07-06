@@ -11,7 +11,7 @@
       <button class="button" ng-class="{'button-positive': !$storage.showTourMap}" on-tap="swapView()">List</button>
     </div>
 
-    <div ng-show="!$storage.showTourMap">
+    <div ng-show="!$storage.showTourMap" id="content-div">
       <ion-item class="item item-divider item-text-wrap" type="item-text-wrap">
         <h2>Points Earned: {{tourPoints}}</h2>
       </ion-item>

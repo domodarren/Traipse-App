@@ -27,11 +27,6 @@ app.controller('TourDetailCtrl', function(
 
   $scope.$storage = $localStorage;
 
-  if ($scope.$storage.currentLat && $scope.$storage.currentLng){
-    $scope.map.center.latitude = $scope.$storage.currentLat;
-    $scope.map.center.longitude = $scope.$storage.currentLng;
-  }
-
   // An alert dialog
   $scope.showAlert = function(title, message) {
     var alertPopup = $ionicPopup.alert({
@@ -66,10 +61,8 @@ app.controller('TourDetailCtrl', function(
     $scope.sponsorImage = $scope.tour.sponsor_image;
     $scope.sponsorSplashImage = $scope.tour.sponsor_splash_image;
 
-    // hack the scroller height to not overlap the sponsor banner
-    $timeout(function() {
-        document.getElementsByClassName('scroll-content')[0].style.height = window.innerHeight-90+"px";
-    }, 1000);
+    // add padding to not overlap the sponsor banner
+    document.getElementById('content-div').classList.add('content-padding');
   }
 
   // set up sponsor modal
@@ -112,49 +105,52 @@ app.controller('TourDetailCtrl', function(
   }
 
   $timeout(function(){
+    // add the current position marker
+    $scope.addGeoMarker();
+
     // if on a new tour, start from lat/lng of first stop and store it for later use
     if($scope.$storage.currentTourId != $scope.tour.id) {
       // check and make sure there's really a location...otherwise don't move the map
       if(typeof $scope.locations[0] != 'undefined') { 
         var loc = $scope.locations[0];
+
+        // save current map position and tour ID
         $scope.map.center.latitude = loc.lat;
         $scope.map.center.longitude = loc.lng;
-      } else {
-        console.log('NO locations found for tour! '+$scope.tour.id);
-      }
+        $scope.$storage.tourCurrentLat = loc.lat;
+        $scope.$storage.tourCurrentLng = loc.lng;
+        $scope.$storage.tourCurrentZoom = $scope.map.zoom;
+        $scope.$storage.currentTourId = $scope.tour.id;
 
-      // save current map position and tour ID
-      var map = $scope.map.control.getGMap();
-      var pos = map.getCenter();
-      $scope.$storage.currentLat = pos.lat();
-      $scope.$storage.currentLng = pos.lng();
-      $scope.$storage.currentZoom = map.getZoom();
-      $scope.$storage.currentTourId = $scope.tour.id;
+        //console.log('starting map at coords: '+loc.lat+'/'+loc.lng);
+      } else {
+        //console.log('NO locations found for tour! '+$scope.tour.id);
+      }
     } else {
       // restore previous map position
-      $scope.map.center.latitude = $scope.$storage.currentLat;
-      $scope.map.center.longitude = $scope.$storage.currentLng;
-      $scope.map.zoom = $scope.$storage.currentZoom;
-    }
+      $scope.map.center.latitude = $scope.$storage.tourCurrentLat;
+      $scope.map.center.longitude = $scope.$storage.tourCurrentLng;
+      $scope.map.zoom = $scope.$storage.tourCurrentZoom;
 
-    // add the current position marker
-    $scope.addGeoMarker();
+      //console.log('restored map: '+$scope.map.center.latitude+'/'+$scope.map.center.longitude+'/'+$scope.map.zoom);
+    }
 
     // add map movement listeners
     $scope.map.control.getGMap().addListener('center_changed', function() {
       var map = $scope.map.control.getGMap();
       var pos = map.getCenter();
-      $scope.$storage.currentLat = pos.lat();
-      $scope.$storage.currentLng = pos.lng();
+      $scope.$storage.tourCurrentLat = pos.lat();
+      $scope.$storage.tourCurrentLng = pos.lng();
       //console.log("new TOUR map center: "+pos.toString());
     });
+
     $scope.map.control.getGMap().addListener('zoom_changed', function() {
       var map = $scope.map.control.getGMap();
       var zoom = map.getZoom();
-      $scope.$storage.currentZoom = zoom;
+      $scope.$storage.tourCurrentZoom = zoom;
       //console.log("new TOUR map zoom: "+zoom);
     });
-  }, 500);
+  }, 2000);
 
   $scope.addGeoMarker = function() {
       function startGeoMarker() {
@@ -413,7 +409,7 @@ app.controller('TourDetailCtrl', function(
       mixpanel.track("browse switched to map view");
       $timeout(function() {
         $scope.map.control.refresh();
-        console.log("called map refresh");
+        //console.log("called map refresh");
       }, 100);
     }
   };
