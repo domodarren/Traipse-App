@@ -22,7 +22,7 @@ app.controller('BrowseCtrl', function(
     suffolk: { lat: 36.731993, lng: -76.5818496 },
     abingdon: { lat: 36.7085557, lng: -82.0037734 }
   };
-  $scope.whichTest = 'suffolk';
+  $scope.whichTest = null;
 
   $scope.mapOptions = { disableDefaultUI: true };
   $scope.typeOptions = {
