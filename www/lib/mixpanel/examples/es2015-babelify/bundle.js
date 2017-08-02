@@ -24,15 +24,7 @@ Object.defineProperty(exports, '__esModule', {
     value: true
 });
 
-function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { 'default': obj }; }
-
-var _config = require('./config');
-
-var _config2 = _interopRequireDefault(_config);
-
 var _utils = require('./utils');
-
-var DISABLE_COOKIE = '__mpced';
 
 // specifying these locally here since some websites override the global Node var
 // ex: https://www.codingame.com/
@@ -304,16 +296,6 @@ var autotrack = {
         return props;
     },
 
-    checkForBackoff: function checkForBackoff(resp) {
-        // temporarily stop CE for X seconds if the 'X-MP-CE-Backoff' header says to
-        var secondsToDisable = parseInt(resp.getResponseHeader('X-MP-CE-Backoff'));
-        if (!isNaN(secondsToDisable) && secondsToDisable > 0) {
-            var disableUntil = _utils._.timestamp() + secondsToDisable * 1000;
-            console.log('disabling CE for ' + secondsToDisable + ' seconds (from ' + _utils._.timestamp() + ' until ' + disableUntil + ')');
-            _utils._.cookie.set_seconds(DISABLE_COOKIE, true, secondsToDisable, true);
-        }
-    },
-
     _getEventTarget: function _getEventTarget(e) {
         // https://developer.mozilla.org/en-US/docs/Web/API/Event/target#Compatibility_notes
         if (typeof e.target === 'undefined') {
@@ -395,10 +377,8 @@ var autotrack = {
 
     _addDomEventHandlers: function _addDomEventHandlers(instance) {
         var handler = _utils._.bind(function (e) {
-            if (_utils._.cookie.parse(DISABLE_COOKIE) !== true) {
-                e = e || window.event;
-                this._trackEvent(e, instance);
-            }
+            e = e || window.event;
+            this._trackEvent(e, instance);
         }, this);
         _utils._.register_event(document, 'submit', handler, false, true);
         _utils._.register_event(document, 'change', handler, false, true);
@@ -442,7 +422,7 @@ var autotrack = {
                 }
             }, this);
 
-            instance._send_request(instance.get_config('decide_host') + '/decide/', {
+            instance._send_request(instance.get_config('api_host') + '/decide/', {
                 'verbose': true,
                 'version': '1',
                 'lib': 'web',
@@ -490,44 +470,47 @@ var autotrack = {
      * 3. From session storage under the key `editorParams` if the editor was initialized on a previous page
      */
     _maybeLoadEditor: function _maybeLoadEditor(instance) {
-        var parseFromUrl = false;
-        if (_utils._.getHashParam(window.location.hash, 'state')) {
-            var state = _utils._.getHashParam(window.location.hash, 'state');
-            state = JSON.parse(decodeURIComponent(state));
-            parseFromUrl = state['action'] === 'mpeditor';
-        }
-        var parseFromStorage = !!window.sessionStorage.getItem('_mpcehash');
-        var editorParams;
+        try {
+            var parseFromUrl = false;
+            if (_utils._.getHashParam(window.location.hash, 'state')) {
+                var state = _utils._.getHashParam(window.location.hash, 'state');
+                state = JSON.parse(decodeURIComponent(state));
+                parseFromUrl = state['action'] === 'mpeditor';
+            }
+            var parseFromStorage = !!window.sessionStorage.getItem('_mpcehash');
+            var editorParams;
 
-        if (parseFromUrl) {
-            // happens if they are initializing the editor using an old snippet
-            editorParams = this._editorParamsFromHash(instance, window.location.hash);
-        } else if (parseFromStorage) {
-            // happens if they are initialized the editor and using the new snippet
-            editorParams = this._editorParamsFromHash(instance, window.sessionStorage.getItem('_mpcehash'));
-            window.sessionStorage.removeItem('_mpcehash');
-        } else {
-            // get credentials from sessionStorage from a previous initialzation
-            editorParams = JSON.parse(window.sessionStorage.getItem('editorParams') || '{}');
-        }
+            if (parseFromUrl) {
+                // happens if they are initializing the editor using an old snippet
+                editorParams = this._editorParamsFromHash(instance, window.location.hash);
+            } else if (parseFromStorage) {
+                // happens if they are initialized the editor and using the new snippet
+                editorParams = this._editorParamsFromHash(instance, window.sessionStorage.getItem('_mpcehash'));
+                window.sessionStorage.removeItem('_mpcehash');
+            } else {
+                // get credentials from sessionStorage from a previous initialzation
+                editorParams = JSON.parse(window.sessionStorage.getItem('editorParams') || '{}');
+            }
 
-        if (editorParams['projectToken'] && instance.get_config('token') === editorParams['projectToken']) {
-            this._loadEditor(instance, editorParams);
-            return true;
-        } else {
+            if (editorParams['projectToken'] && instance.get_config('token') === editorParams['projectToken']) {
+                this._loadEditor(instance, editorParams);
+                return true;
+            } else {
+                return false;
+            }
+        } catch (e) {
             return false;
         }
     },
 
-    // only load the codeless event editor once, even if there are multiple instances of MixpanelLib
-    _editorLoaded: false,
     _loadEditor: function _loadEditor(instance, editorParams) {
-        if (!this._editorLoaded) {
-            this._editorLoaded = true;
+        if (!window['_mpEditorLoaded']) {
+            // only load the codeless event editor once, even if there are multiple instances of MixpanelLib
+            window['_mpEditorLoaded'] = true;
             var editorUrl;
             var cacheBuster = '?_ts=' + new Date().getTime();
             var siteMedia = instance.get_config('app_host') + '/site_media';
-            if (_config2['default'].DEBUG) {
+            if (instance.get_config('app_host').indexOf('.dev.mixpanel.org') > -1) {
                 editorUrl = siteMedia + '/compiled/reports/collect-everything/editor.js' + cacheBuster;
             } else {
                 editorUrl = siteMedia + '/bundle-webpack/reports/collect-everything/editor.min.js' + cacheBuster;
@@ -563,10 +546,9 @@ var autotrack = {
 _utils._.bind_instance_methods(autotrack);
 _utils._.safewrap_instance_methods(autotrack);
 
-exports.DISABLE_COOKIE = DISABLE_COOKIE;
 exports.autotrack = autotrack;
 
-},{"./config":3,"./utils":6}],3:[function(require,module,exports){
+},{"./utils":6}],3:[function(require,module,exports){
 'use strict';
 
 Object.defineProperty(exports, '__esModule', {
@@ -574,7 +556,7 @@ Object.defineProperty(exports, '__esModule', {
 });
 var Config = {
     DEBUG: false,
-    LIB_VERSION: '2.10.0'
+    LIB_VERSION: '2.12.0'
 };
 
 exports['default'] = Config;
@@ -711,7 +693,6 @@ var DEFAULT_CONFIG = {
     'ip': true,
     'property_blacklist': []
 };
-DEFAULT_CONFIG['decide_host'] = DEFAULT_CONFIG['api_host'];
 
 var DOM_LOADED = false;
 
@@ -1529,9 +1510,6 @@ MixpanelLib.prototype._send_request = function (url, data, callback) {
             req.onreadystatechange = function () {
                 if (req.readyState === 4) {
                     // XMLHttpRequest.DONE == 4, except in safari 4
-                    if (url.indexOf('api.mixpanel.com/track') !== -1) {
-                        _autotrack.autotrack.checkForBackoff(req);
-                    }
                     if (req.status === 200) {
                         if (callback) {
                             if (verbose_mode) {
@@ -2171,7 +2149,7 @@ MixpanelLib.prototype._check_and_handle_notifications = function (distinct_id) {
         'distinct_id': distinct_id
     };
     var self = this;
-    this._send_request(this.get_config('decide_host') + '/decide/', data, this._prepare_callback(function (r) {
+    this._send_request(this.get_config('api_host') + '/decide/', data, this._prepare_callback(function (r) {
         if (r['notifications'] && r['notifications'].length > 0) {
             self._show_notification.call(self, r['notifications'][0]);
         }
@@ -4397,7 +4375,7 @@ _.JSONEncode = (function () {
     return function (mixed_val) {
         var value = mixed_val;
         var quote = function quote(string) {
-            var escapable = /[\\\"\x00-\x1f\x7f-\x9f\u00ad\u0600-\u0604\u070f\u17b4\u17b5\u200c-\u200f\u2028-\u202f\u2060-\u206f\ufeff\ufff0-\uffff]/g;
+            var escapable = /[\\\"\x00-\x1f\x7f-\x9f\u00ad\u0600-\u0604\u070f\u17b4\u17b5\u200c-\u200f\u2028-\u202f\u2060-\u206f\ufeff\ufff0-\uffff]/g; // eslint-disable-line no-control-regex
             var meta = { // table of character substitutions
                 '\b': '\\b',
                 '\t': '\\t',

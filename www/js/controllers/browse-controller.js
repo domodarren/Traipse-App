@@ -20,9 +20,10 @@ app.controller('BrowseCtrl', function(
   $scope.testStartCoords = {
     staunton: { lat: 38.156981, lng: -79.056817 },
     suffolk: { lat: 36.731993, lng: -76.5818496 },
-    abingdon: { lat: 36.7085557, lng: -82.0037734 }
+    abingdon: { lat: 36.7085557, lng: -82.0037734 },
+    winchester: { lat: 39.185183, lng: -78.165199}
   };
-  $scope.whichTest = null;
+  $scope.whichTest = 'winchester';
 
   $scope.mapOptions = { disableDefaultUI: true };
   $scope.typeOptions = {

@@ -207,6 +207,7 @@ app.controller('TourDetailCtrl', function(
     // calculate points
     var points = 0;
 
+    //TODO: which bonus calculation formula should be used???? API uses #locations*5
     for (var i = 0; i < usedTourChallengeId.length; i++) {
       points = points + 25;
     }

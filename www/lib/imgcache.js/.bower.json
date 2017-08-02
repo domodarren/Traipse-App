@@ -1,6 +1,6 @@
 {
   "name": "imgcache.js",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "homepage": "https://github.com/chrisben/imgcache.js",
   "authors": [
     {
@@ -28,11 +28,11 @@
     "test",
     "tests"
   ],
-  "_release": "1.1.0",
+  "_release": "1.2.0",
   "_resolution": {
     "type": "version",
-    "tag": "1.1.0",
-    "commit": "00a100aeff0cf88dab0c861cdd22d5c7b7d4b236"
+    "tag": "1.2.0",
+    "commit": "01031211bcb99a1996b4b68ccce36bb920c508e1"
   },
   "_source": "https://github.com/chrisben/imgcache.js.git",
   "_target": "^1.0.0",
